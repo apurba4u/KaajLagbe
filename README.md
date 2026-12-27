@@ -350,6 +350,14 @@ select status, hold_reason from public.release_payout_sandbox(
 update public.payments set status = 'paid' where customer_id = '00000000-0000-0000-0000-000000000001';
 -- Expected Result:
 -- 0 rows updated (blocked by RLS) or ERROR: Unauthorized: Payment and payout records can only be modified via server-side RPCs.
+
+-- 36. Suspended / banned user is blocked by assert_active_user() across all marketplace RPCs
+-- (create_booking, accept_booking, reject_booking, check_in, check_out, cast_skill_vote, create_sandbox_payment, jobs insert).
+-- Note: submit_complaint remains allowed for suspended users on their own bookings.
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003'; -- Suppose suspended
+select public.assert_active_user();
+-- Expected Result:
+-- ERROR: Unauthorized: Account status (suspended) is not active/approved.
 ```
 
 ---
