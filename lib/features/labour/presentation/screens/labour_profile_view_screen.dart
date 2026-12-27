@@ -7,6 +7,8 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/auth_providers.dart';
+import '../../../chat/presentation/screens/chat_agreement_screen.dart';
+import '../../../job/presentation/job_providers.dart';
 import '../../domain/labour_profile.dart';
 import '../../domain/labour_skill.dart';
 import '../labour_providers.dart';
@@ -45,6 +47,9 @@ class LabourProfileViewScreen extends ConsumerWidget {
     final skills = labourSkillsAsync.valueOrNull ?? [];
 
     final isOwnProfile = currentUser != null && currentUser.id == workerId;
+    final myJobs = (!isOwnProfile && currentUser != null)
+        ? ref.watch(myJobsProvider(currentUser.id)).valueOrNull ?? []
+        : const [];
     final workerName = workerUser?.fullName ?? (isBangla ? 'করিম মিঞা' : 'Karim Mia');
     final rate = labourProfile?.expectedWage ?? 600.0;
     final formattedRate = NumberFormatter.formatCurrency(rate, languageCode: currentLocale.languageCode);
@@ -143,6 +148,23 @@ class LabourProfileViewScreen extends ConsumerWidget {
         formattedRate: formattedRate,
         isOwnProfile: isOwnProfile,
         l10n: l10n,
+        onChat: isOwnProfile
+            ? null
+            : () {
+                final firstJob = myJobs.isNotEmpty ? myJobs.first : null;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatAgreementScreen(
+                      jobId: firstJob?.id,
+                      receiverId: workerId,
+                      currentUserId: currentUser?.id,
+                      workerName: workerName,
+                      bookingCode: firstJob?.location,
+                      totalAmount: (firstJob?.budget ?? rate).toInt(),
+                    ),
+                  ),
+                );
+              },
       ),
     );
   }
@@ -947,6 +969,7 @@ class LabourProfileViewScreen extends ConsumerWidget {
     required String formattedRate,
     required bool isOwnProfile,
     required AppLocalizations l10n,
+    VoidCallback? onChat,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -963,42 +986,50 @@ class LabourProfileViewScreen extends ConsumerWidget {
       child: Row(
         children: [
           // Rate display
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                formattedRate,
-                style: AppTextStyles.headlineSmall.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  formattedRate,
+                  style: AppTextStyles.headlineSmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.secondary,
-                      shape: BoxShape.circle,
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.secondary,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    l10n.readyForBooking,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        l10n.readyForBooking,
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: AppColors.secondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
 
-          // CTA: Either Edit Profile (for worker) or Book Worker (for customer)
+          // CTA: Either Edit Profile (for worker) or Chat + Book Worker (for customer)
           if (isOwnProfile)
             ElevatedButton.icon(
               key: const Key('edit_profile_cta_button'),
@@ -1020,7 +1051,25 @@ class LabourProfileViewScreen extends ConsumerWidget {
                 ),
               ),
             )
-          else
+          else ...[
+            Tooltip(
+              message: l10n.directChatTitle,
+              child: OutlinedButton(
+                key: const Key('chat_labour_cta_button'),
+                onPressed: onChat,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+              ),
+            ),
+            const SizedBox(width: 8),
             ElevatedButton.icon(
               key: const Key('book_labour_cta_button'),
               onPressed: () {
@@ -1036,12 +1085,13 @@ class LabourProfileViewScreen extends ConsumerWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
+          ],
         ],
       ),
     );

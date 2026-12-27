@@ -50,5 +50,13 @@ void main() {
       );
       expect(devSetupAll, contains('Sender or receiver can read chat messages'));
     });
+
+    test('chat_messages RLS enforces sender_id = auth.uid() on insert', () {
+      expect(migration005, contains('Approved users can send chat messages'));
+      expect(migration005, contains('sender_id = auth.uid()'));
+      expect(migration005, contains('receiver_id <> auth.uid()'));
+      expect(devSetupAll, contains('Approved users can send chat messages'));
+      expect(devSetupAll, contains('sender_id = auth.uid()'));
+    });
   });
 }

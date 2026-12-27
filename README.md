@@ -129,6 +129,18 @@ select labour_id, full_name from public.search_labours();
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002'; -- Sadia (3rd party)
 select * from public.chat_messages;
 -- Expected Result: 0 rows returned for messages between Rahim and Karim
+
+-- 12. User cannot send a chat message as someone else (MUST FAIL RLS)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+insert into public.chat_messages (job_id, sender_id, receiver_id, body)
+values (
+  (select id from public.jobs limit 1),
+  '00000000-0000-0000-0000-000000000003', -- impersonating Karim
+  '00000000-0000-0000-0000-000000000001',
+  'Spoofed message'
+);
+-- Expected Result:
+-- ERROR: new row violates row-level security policy for table "chat_messages"
 ```
 
 ---

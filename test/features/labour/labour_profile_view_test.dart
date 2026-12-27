@@ -5,6 +5,7 @@ import 'package:kaajlagbe/core/constants/app_constants.dart';
 import 'package:kaajlagbe/features/auth/domain/auth_repository.dart';
 import 'package:kaajlagbe/features/auth/domain/user_profile.dart';
 import 'package:kaajlagbe/features/auth/presentation/auth_providers.dart';
+import 'package:kaajlagbe/features/chat/presentation/screens/chat_agreement_screen.dart';
 import 'package:kaajlagbe/features/labour/domain/labour_profile.dart';
 import 'package:kaajlagbe/features/labour/domain/labour_repository.dart';
 import 'package:kaajlagbe/features/labour/domain/labour_skill.dart';
@@ -219,6 +220,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LabourProfileSetupScreen), findsOneWidget);
+    });
+
+    testWidgets('Customer sees Chat CTA and tapping opens ChatAgreementScreen',
+        (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(currentUser: rahimUserProfile, locale: const Locale('bn')),
+      );
+      await tester.pumpAndSettle();
+
+      final chatBtnFinder = find.byKey(const Key('chat_labour_cta_button'));
+      expect(chatBtnFinder, findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(chatBtnFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ChatAgreementScreen), findsOneWidget);
     });
   });
 }
