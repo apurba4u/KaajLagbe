@@ -1,16 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/env_config.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../preview/presentation/preview_providers.dart';
 import '../data/supabase_labour_repository.dart';
 import '../domain/labour_profile.dart';
 import '../domain/labour_repository.dart';
+import '../domain/labour_search_result.dart';
 import '../domain/labour_skill.dart';
 import '../domain/skill.dart';
 
 /// Provider for LabourRepository
 final labourRepositoryProvider = Provider<LabourRepository>((ref) {
-  final supabase = ref.watch(supabaseClientProvider);
-  return SupabaseLabourRepository(supabase);
+  if (EnvConfig.designPreview) {
+    return FakeLabourRepository();
+  }
+  try {
+    final supabase = ref.watch(supabaseClientProvider);
+    return SupabaseLabourRepository(supabase);
+  } catch (_) {
+    return FakeLabourRepository();
+  }
+});
+
+/// Searches approved labours via `search_labours` RPC
+final labourSearchProvider = FutureProvider.autoDispose
+    .family<List<LabourSearchResult>, LabourSearchQuery>((ref, query) async {
+  final repository = ref.watch(labourRepositoryProvider);
+  return repository.searchLabours(query);
 });
 
 /// Fetches all available platform skills from the skills table

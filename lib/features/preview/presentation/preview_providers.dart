@@ -7,6 +7,7 @@ import '../../auth/domain/user_profile.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../labour/domain/labour_profile.dart';
 import '../../labour/domain/labour_repository.dart';
+import '../../labour/domain/labour_search_result.dart';
 import '../../labour/domain/labour_skill.dart';
 import '../../labour/domain/skill.dart';
 import '../../verification/domain/identity_verification.dart';
@@ -257,6 +258,57 @@ class FakeLabourRepository implements LabourRepository {
       }
     }
     _skills[userId] = updated;
+  }
+
+  @override
+  Future<List<LabourSearchResult>> searchLabours(LabourSearchQuery query) async {
+    final approvedLabours = PreviewData.allPersonas.where(
+      (u) => u.role == UserRole.labour && u.accountStatus == AccountStatus.approved,
+    );
+
+    final results = <LabourSearchResult>[];
+    for (final user in approvedLabours) {
+      final lp = _profiles[user.id];
+      final skills = _skills[user.id] ?? const [];
+      if (lp == null) continue;
+
+      if (query.area != null && query.area!.trim().isNotEmpty) {
+        final area = (lp.serviceArea ?? '').toLowerCase();
+        if (!area.contains(query.area!.trim().toLowerCase())) continue;
+      }
+
+      if (query.maxWage != null && (lp.expectedWage ?? 0) > query.maxWage!) {
+        continue;
+      }
+
+      final qSkill = query.skill?.trim().toLowerCase() ?? '';
+      if (qSkill.isNotEmpty || query.onlyVerified || query.minScore != null) {
+        final hasMatch = skills.any((s) {
+          final nameMatch = qSkill.isEmpty ||
+              (s.skillName ?? '').toLowerCase().contains(qSkill) ||
+              (s.skillNameBn ?? '').toLowerCase().contains(qSkill) ||
+              (user.fullName ?? '').toLowerCase().contains(qSkill);
+          final verifiedMatch = !query.onlyVerified || s.badgeActive;
+          final scoreMatch = query.minScore == null || s.score >= query.minScore!;
+          return nameMatch && verifiedMatch && scoreMatch;
+        });
+        if (!hasMatch) continue;
+      }
+
+      results.add(
+        LabourSearchResult(
+          labourId: user.id,
+          fullName: user.fullName ?? 'Worker',
+          serviceArea: lp.serviceArea ?? '',
+          expectedWage: lp.expectedWage ?? 0.0,
+          availability: lp.availability ?? '',
+          experience: lp.experience ?? '',
+          skills: skills,
+        ),
+      );
+    }
+
+    return results;
   }
 }
 

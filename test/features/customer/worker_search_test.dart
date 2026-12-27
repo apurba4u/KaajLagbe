@@ -31,13 +31,17 @@ void main() {
       expect(find.text('রেটিং ৪.৫+ ★'), findsOneWidget);
       expect(find.text('আজই সম্ভব'), findsOneWidget);
 
-      // Results count
-      expect(find.text('৩৮ জন যাচাইকৃত কর্মী পাওয়া গেছে'), findsOneWidget);
+      // Results count (2 approved workers: Karim and Jamal)
+      expect(find.text('২ জন যাচাইকৃত কর্মী পাওয়া গেছে'), findsOneWidget);
 
-      // Fake worker cards
+      // Approved worker cards appear; unapproved Nasir is excluded
       expect(find.textContaining('Karim Mia'), findsOneWidget);
       expect(find.textContaining('Jamal Hossain'), findsOneWidget);
-      expect(find.textContaining('Nasir Ahmed'), findsOneWidget);
+      expect(find.textContaining('Nasir'), findsNothing);
+
+      // Verified badge vs claimed skill icons are both rendered distinctly
+      expect(find.byIcon(Icons.verified_rounded), findsWidgets);
+      expect(find.byIcon(Icons.label_outline_rounded), findsWidgets);
 
       // Reset filter box
       expect(find.text('ফিল্টার রিসেট'), findsOneWidget);

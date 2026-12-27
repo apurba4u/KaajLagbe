@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/presentation/widgets/language_toggle_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../labour/domain/labour_search_result.dart';
+import '../../../labour/domain/labour_skill.dart';
+import '../../../labour/presentation/labour_providers.dart';
 import '../../../labour/presentation/screens/labour_profile_view_screen.dart';
-import '../../../preview/domain/preview_data.dart';
 
-/// Worker Search & Filter Screen faithfully following Stitch design `35ba7c8cf386414caf2f94ca099c8579`.
-class WorkerSearchScreen extends StatefulWidget {
+/// Worker Search & Filter Screen wired to `search_labours` RPC.
+class WorkerSearchScreen extends ConsumerStatefulWidget {
   final String? initialCategory;
 
   const WorkerSearchScreen({
@@ -17,18 +20,18 @@ class WorkerSearchScreen extends StatefulWidget {
   });
 
   @override
-  State<WorkerSearchScreen> createState() => _WorkerSearchScreenState();
+  ConsumerState<WorkerSearchScreen> createState() => _WorkerSearchScreenState();
 }
 
-class _WorkerSearchScreenState extends State<WorkerSearchScreen> {
+class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
   late final TextEditingController _searchController;
   bool _filterVerifiedOnly = true;
-  bool _filterRatingHigh = true;
+  bool _filterRatingHigh = false;
   bool _filterAvailableToday = false;
   bool _filterMaxRate = false;
   bool _filterUrgent = false;
 
-  double _maxBudgetHourly = 400;
+  double _maxBudgetHourly = 600;
   bool _filterNidChecked = true;
   bool _filterLicenseChecked = false;
 
@@ -387,147 +390,123 @@ class _WorkerSearchScreenState extends State<WorkerSearchScreen> {
 
                   const SizedBox(height: 14),
 
-                  // 3. Results Header & Count
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 180),
-                            child: Text(
-                              l10n.verifiedWorkersFound(isBangla ? '৩৮' : '38'),
-                              style: AppTextStyles.labelLarge.copyWith(fontWeight: FontWeight.bold),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                            decoration: BoxDecoration(
-                              color: AppColors.verifiedChipBg,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              l10n.onlineBadge,
-                              style: AppTextStyles.labelSmall.copyWith(
-                                color: AppColors.secondary,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      InkWell(
-                        onTap: () => _showPreviewOnlySnackBar(context),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.outline),
-                          ),
+                  // 3. Results Header & Count & Live Feed
+                  Builder(
+                    builder: (context) {
+                      final query = LabourSearchQuery(
+                        skill: _searchController.text.trim().isEmpty
+                            ? null
+                            : _searchController.text.trim(),
+                        onlyVerified: _filterVerifiedOnly,
+                        minScore: _filterRatingHigh ? 200.0 : null,
+                        maxWage: _filterMaxRate ? _maxBudgetHourly : null,
+                      );
+                      final searchAsync = ref.watch(labourSearchProvider(query));
+
+                      return searchAsync.when(
+                        loading: () => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 40),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                        error: (err, _) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
                           child: Text(
-                            l10n.sortPopular,
-                            style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                            err.toString(),
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                        data: (workers) {
+                          final countText = isBangla
+                              ? NumberFormatter.toBengaliDigits(workers.length)
+                              : workers.length.toString();
 
-                  const SizedBox(height: 12),
-
-                  // 4. Worker Cards Feed
-                  // Worker 1: Karim Mia
-                  _buildWorkerDetailCard(
-                    name: 'Karim Mia (করিম মিঞা)',
-                    rating: isBangla ? '৪.৯' : '4.9',
-                    reviewCount: isBangla ? '(১১২)' : '(112)',
-                    craftTitle: isBangla ? 'Master Electrician Lv. ৩' : 'Master Electrician Lv. 3',
-                    successRate: l10n.successRate(isBangla ? '৯৮' : '98'),
-                    skills: [
-                      isBangla ? 'শর্ট সার্কিট নির্ণয়' : 'Short Circuit Diagnostic',
-                      isBangla ? 'ফ্যান ও লাইট ফিটিং' : 'Fan & Light Fitting',
-                      isBangla ? 'DB Board মেরামত' : 'DB Board Repair',
-                    ],
-                    location: isBangla ? 'Mirpur 10, Pallabi (২.৪ কিমি)' : 'Mirpur 10, Pallabi (2.4 km)',
-                    timeSlot: isBangla ? 'আজ দুপুর ২:০০' : 'Today 2:00 PM',
-                    wage: NumberFormatter.formatCurrency(350, languageCode: isBangla ? 'bn' : 'en'),
-                    fixedWageNote: isBangla ? '৳৮০০ ফিক্সড রেট অপশন' : '৳800 Fixed Option',
-                    onProfileTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LabourProfileViewScreen(workerId: PreviewData.labour1Id),
-                        ),
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          l10n.verifiedWorkersFound(countText),
+                                          style: AppTextStyles.labelLarge
+                                              .copyWith(fontWeight: FontWeight.bold),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 1.5),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.verifiedChipBg,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          l10n.onlineBadge,
+                                          style: AppTextStyles.labelSmall.copyWith(
+                                            color: AppColors.secondary,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  InkWell(
+                                    onTap: () => _showPreviewOnlySnackBar(context),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: AppColors.outline),
+                                      ),
+                                      child: Text(
+                                        l10n.sortPopular,
+                                        style: AppTextStyles.labelSmall.copyWith(
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              if (workers.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 24),
+                                  child: Center(
+                                    child: Text(
+                                      l10n.noWorkersFoundSub,
+                                      style: AppTextStyles.bodySmall
+                                          .copyWith(color: AppColors.textMuted),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                )
+                              else
+                                for (final worker in workers) ...[
+                                  _buildSearchWorkerCard(worker, isBangla, l10n),
+                                  const SizedBox(height: 12),
+                                ],
+                            ],
+                          );
+                        },
                       );
                     },
-                    onBookTap: () => _showPreviewOnlySnackBar(context),
                   ),
 
-                  const SizedBox(height: 12),
-
-                  // Worker 2: Jamal Hossain
-                  _buildWorkerDetailCard(
-                    name: 'Jamal Hossain (জামাল)',
-                    rating: isBangla ? '৪.৮' : '4.8',
-                    reviewCount: isBangla ? '(৮৬)' : '(86)',
-                    craftTitle: isBangla ? 'Home Cleaning Expert' : 'Home Cleaning Expert',
-                    successRate: l10n.successRate(isBangla ? '৯৫' : '95'),
-                    skills: [
-                      isBangla ? 'ডিপ হোম ক্লিনিং' : 'Deep Home Cleaning',
-                      isBangla ? 'বাগান পরিচর্যা' : 'Garden Maintenance',
-                      isBangla ? 'পানি পাম্প চেক' : 'Water Pump Check',
-                    ],
-                    location: isBangla ? 'Dhanmondi, Banani (৩.৮ কিমি)' : 'Dhanmondi, Banani (3.8 km)',
-                    timeSlot: isBangla ? 'আজ বিকেল ৩:৩০' : 'Today 3:30 PM',
-                    wage: NumberFormatter.formatCurrency(400, languageCode: isBangla ? 'bn' : 'en'),
-                    fixedWageNote: isBangla ? 'কোন অতিরিক্ত হিডেন চার্জ নেই' : 'No Hidden Charges',
-                    onProfileTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LabourProfileViewScreen(workerId: PreviewData.labour2Id),
-                        ),
-                      );
-                    },
-                    onBookTap: () => _showPreviewOnlySnackBar(context),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Worker 3: Nasir Ahmed / Student Worker
-                  _buildWorkerDetailCard(
-                    name: 'Nasir Ahmed (নাসির)',
-                    rating: isBangla ? '৪.৭' : '4.7',
-                    reviewCount: isBangla ? '(৪২)' : '(42)',
-                    craftTitle: isBangla ? 'Moving & Lifting Helper' : 'Moving & Lifting Helper',
-                    successRate: l10n.successRate(isBangla ? '৯৩' : '93'),
-                    skills: [
-                      isBangla ? 'আসবাবপত্র স্থানান্তর' : 'Furniture Moving',
-                      isBangla ? 'প্যাকিং ও লোডিং' : 'Packing & Loading',
-                    ],
-                    location: isBangla ? 'Mirpur 10, Kazipara (১.১ কিমি)' : 'Mirpur 10, Kazipara (1.1 km)',
-                    timeSlot: isBangla ? 'আজ বিকেল ৪:০০' : 'Today 4:00 PM',
-                    wage: NumberFormatter.formatCurrency(250, languageCode: isBangla ? 'bn' : 'en'),
-                    fixedWageNote: isBangla ? 'সুলভ ছাত্র সহযোগী' : 'Student Helper',
-                    onProfileTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LabourProfileViewScreen(workerId: PreviewData.labour3Id),
-                        ),
-                      );
-                    },
-                    onBookTap: () => _showPreviewOnlySnackBar(context),
-                  ),
-
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 4),
 
                   // 5. Reset Filter Helper Box
                   Container(
@@ -679,13 +658,53 @@ class _WorkerSearchScreenState extends State<WorkerSearchScreen> {
     );
   }
 
+  Widget _buildSearchWorkerCard(
+    LabourSearchResult worker,
+    bool isBangla,
+    AppLocalizations l10n,
+  ) {
+    final topSkill = worker.skills.isNotEmpty
+        ? (isBangla
+            ? (worker.skills.first.skillNameBn ?? worker.skills.first.skillName ?? '')
+            : (worker.skills.first.skillName ?? ''))
+        : '';
+    final topScore = worker.skills.isNotEmpty ? worker.skills.first.score : 0.0;
+    final formattedScore = isBangla
+        ? NumberFormatter.toBengaliDigits(topScore.toStringAsFixed(1))
+        : topScore.toStringAsFixed(1);
+
+    return _buildWorkerDetailCard(
+      name: worker.fullName,
+      rating: formattedScore,
+      reviewCount: '',
+      craftTitle: topSkill.isNotEmpty ? topSkill : worker.experience,
+      successRate: worker.experience,
+      skills: worker.skills,
+      location: worker.serviceArea.isNotEmpty ? worker.serviceArea : 'Dhaka',
+      timeSlot: worker.availability.isNotEmpty ? worker.availability : 'Sat-Thu',
+      wage: NumberFormatter.formatCurrency(
+        worker.expectedWage,
+        languageCode: isBangla ? 'bn' : 'en',
+      ),
+      fixedWageNote: l10n.perHour,
+      onProfileTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => LabourProfileViewScreen(workerId: worker.labourId),
+          ),
+        );
+      },
+      onBookTap: () => _showPreviewOnlySnackBar(context),
+    );
+  }
+
   Widget _buildWorkerDetailCard({
     required String name,
     required String rating,
     required String reviewCount,
     required String craftTitle,
     required String successRate,
-    required List<String> skills,
+    required List<LabourSkill> skills,
     required String location,
     required String timeSlot,
     required String wage,
@@ -833,20 +852,52 @@ class _WorkerSearchScreenState extends State<WorkerSearchScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          // Skills chips
+          // Skills chips: Verified badges (badgeActive=true) vs Claimed skills (badgeActive=false)
           Wrap(
             spacing: 6,
             runSpacing: 4,
             children: skills.map((s) {
+              final label = isBangla
+                  ? (s.skillNameBn ?? s.skillName ?? '')
+                  : (s.skillName ?? '');
+              final scoreStr = isBangla
+                  ? NumberFormatter.toBengaliDigits(s.score.toStringAsFixed(1))
+                  : s.score.toStringAsFixed(1);
+              final isVerified = s.badgeActive;
+
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: isVerified ? AppColors.verifiedChipBg : AppColors.background,
                   borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: isVerified
+                        ? AppColors.secondary.withValues(alpha: 0.45)
+                        : AppColors.outline,
+                  ),
                 ),
-                child: Text(
-                  s,
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface, fontSize: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isVerified ? Icons.verified_rounded : Icons.label_outline_rounded,
+                      size: 11,
+                      color: isVerified ? AppColors.secondary : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        '$label ($scoreStr)',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: isVerified ? AppColors.secondary : AppColors.onSurface,
+                          fontWeight: isVerified ? FontWeight.bold : FontWeight.normal,
+                          fontSize: 10,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               );
             }).toList(),
@@ -873,16 +924,22 @@ class _WorkerSearchScreenState extends State<WorkerSearchScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.schedule_rounded, size: 14, color: AppColors.tertiary),
-                  const SizedBox(width: 4),
-                  Text(
-                    timeSlot,
-                    style: AppTextStyles.labelSmall.copyWith(color: AppColors.tertiary, fontSize: 10),
-                  ),
-                ],
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.schedule_rounded, size: 14, color: AppColors.tertiary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        timeSlot,
+                        style: AppTextStyles.labelSmall.copyWith(color: AppColors.tertiary, fontSize: 10),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

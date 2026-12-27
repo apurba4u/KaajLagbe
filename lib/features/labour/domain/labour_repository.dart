@@ -1,4 +1,5 @@
 import 'labour_profile.dart';
+import 'labour_search_result.dart';
 import 'labour_skill.dart';
 import 'skill.dart';
 
@@ -34,5 +35,8 @@ abstract class LabourRepository {
     required String userId,
     required List<String> selectedSkillIds,
   });
+
+  /// Searches approved labours via `search_labours` RPC.
+  Future<List<LabourSearchResult>> searchLabours(LabourSearchQuery query);
 }
 

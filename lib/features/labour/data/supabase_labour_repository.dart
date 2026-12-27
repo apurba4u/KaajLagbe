@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/labour_profile.dart';
 import '../domain/labour_repository.dart';
+import '../domain/labour_search_result.dart';
 import '../domain/labour_skill.dart';
 import '../domain/skill.dart';
 
@@ -117,6 +118,28 @@ class SupabaseLabourRepository implements LabourRepository {
 
       await _supabase.from('labour_skills').insert(rows);
     }
+  }
+
+  @override
+  Future<List<LabourSearchResult>> searchLabours(LabourSearchQuery query) async {
+    final data = await _supabase.rpc(
+      'search_labours',
+      params: {
+        'p_skill': (query.skill != null && query.skill!.trim().isNotEmpty)
+            ? query.skill!.trim()
+            : null,
+        'p_area': (query.area != null && query.area!.trim().isNotEmpty)
+            ? query.area!.trim()
+            : null,
+        'p_max_wage': query.maxWage,
+        'p_min_score': query.minScore,
+        'p_only_verified': query.onlyVerified,
+      },
+    );
+
+    return List<Map<String, dynamic>>.from(data as List)
+        .map(LabourSearchResult.fromJson)
+        .toList();
   }
 }
 
