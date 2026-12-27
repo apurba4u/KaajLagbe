@@ -568,6 +568,25 @@ To re-enable standard SMS OTP phone login:
 DESIGN_PREVIEW=false
 ```
 
+---
+
+## FCM Setup (Optional)
+
+In-app notifications work out of the box via Supabase (`public.notifications`). Push notifications via Firebase Cloud Messaging (FCM) are **optional** and disabled by default (`FCM_ENABLED=false` in `.env`).
+
+1. **Client Firebase Config (never committed — already in `.gitignore`)**:
+   - Android: Place `google-services.json` in `android/app/google-services.json`.
+   - iOS: Place `GoogleService-Info.plist` in `ios/Runner/GoogleService-Info.plist`.
+   - Enable in `.env`: `FCM_ENABLED=true`.
+2. **Server-Side Edge Function & Webhook**:
+   - Deploy `supabase/functions/send-fcm-notification/index.ts` via Supabase CLI:
+     ```bash
+     supabase functions deploy send-fcm-notification
+     supabase secrets set FCM_PROJECT_ID=<your-firebase-project-id> FCM_ACCESS_TOKEN=<oauth2-token>
+     ```
+   - In Supabase Dashboard -> **Database** -> **Webhooks**, create a webhook on `public.notifications` **INSERT** events targeting the `send-fcm-notification` Edge Function.
+   - Do **not** commit `google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`, or service account JSON files.
+
 
 
 

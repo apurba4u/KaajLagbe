@@ -6,11 +6,13 @@ import 'core/constants/app_constants.dart';
 import 'core/localization/locale_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/screens/auth_gate.dart';
+import 'features/notifications/data/notification_service.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeSupabase();
+  await NotificationService.instance.initializeSafely();
   final sharedPreferences = await SharedPreferences.getInstance();
 
   runApp(

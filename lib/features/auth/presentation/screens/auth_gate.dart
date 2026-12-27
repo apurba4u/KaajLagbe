@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/env_config.dart';
+import '../../../../core/config/supabase_config.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../customer/presentation/screens/customer_home_screen.dart';
 import '../../../labour/presentation/screens/labour_home_screen.dart';
+import '../../../notifications/data/notification_service.dart';
 import '../../../preview/presentation/screens/design_preview_hub_screen.dart';
 import '../auth_providers.dart';
 import 'account_status_screen.dart';
@@ -30,6 +32,18 @@ class AuthGate extends ConsumerWidget {
     // 1. Unauthenticated -> Redirect to Phone Login
     if (session == null || user == null) {
       return const PhoneLoginScreen();
+    }
+
+    // Best-effort optional FCM device token registration (safe no-op if disabled)
+    if (EnvConfig.fcmEnabled) {
+      Future.microtask(() {
+        try {
+          NotificationService.instance.registerTokenForUser(
+            supabase: ref.read(supabaseClientProvider),
+            userId: user.id,
+          );
+        } catch (_) {}
+      });
     }
 
     // 2. Authenticated -> Inspect user profile from Supabase

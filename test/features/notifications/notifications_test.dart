@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaajlagbe/core/config/env_config.dart';
+import 'package:kaajlagbe/features/notifications/data/notification_service.dart';
 import 'package:kaajlagbe/features/notifications/domain/app_notification.dart';
 import 'package:kaajlagbe/features/notifications/domain/notification_repository.dart';
 import 'package:kaajlagbe/features/notifications/presentation/notification_providers.dart';
@@ -124,6 +126,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+    });
+
+    test('NotificationService safely no-ops when FCM_ENABLED=false', () async {
+      EnvConfig.testFcmEnabledOverride = false;
+      addTearDown(() => EnvConfig.testFcmEnabledOverride = null);
+
+      final initialized = await NotificationService.instance.initializeSafely();
+      expect(initialized, isFalse);
+      expect(NotificationService.instance.isInitialized, isFalse);
     });
   });
 }

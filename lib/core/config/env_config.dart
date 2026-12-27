@@ -77,6 +77,18 @@ class EnvConfig {
     return val.toLowerCase() == 'true';
   }
 
+  /// Optional test override for FCM flag
+  static bool? testFcmEnabledOverride;
+
+  /// Returns whether Firebase Cloud Messaging (FCM) push notifications are enabled.
+  /// Defaults to `false` so the app runs cleanly without Firebase config files.
+  static bool get fcmEnabled {
+    if (testFcmEnabledOverride != null) return testFcmEnabledOverride!;
+    final val = _getEnvVar('FCM_ENABLED') ??
+        const String.fromEnvironment('FCM_ENABLED', defaultValue: 'false');
+    return val.toLowerCase() == 'true';
+  }
+
   /// Returns true if valid Supabase credentials have been configured
   static bool get hasValidSupabaseCredentials {
     return supabaseUrl.isNotEmpty &&
