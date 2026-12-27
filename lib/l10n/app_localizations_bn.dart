@@ -1727,4 +1727,44 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get penaltyAppealSubmitted =>
       'আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।';
+
+  @override
+  String get paymentsNavLabel => 'পেমেন্টসমূহ';
+
+  @override
+  String get adminPaymentsDeskTitle => 'পেমেন্ট ও পে-আউট ডেস্ক';
+
+  @override
+  String get issueRefundButton => 'রিফান্ড দিন';
+
+  @override
+  String get refundReasonLabel => 'রিফান্ডের কারণ';
+
+  @override
+  String get refundIssuedSuccess => 'স্যান্ডবক্স রিফান্ড সম্পন্ন হয়েছে।';
+
+  @override
+  String get heldPayoutsSection => 'আটকানো ও অপেক্ষমাণ পে-আউট';
+
+  @override
+  String get allPaymentsSection => 'স্যান্ডবক্স পেমেন্টসমূহ';
+
+  @override
+  String get simulateSuccessLabel => 'সফল পেমেন্ট সিমুলেট';
+
+  @override
+  String get simulateFailureLabel => 'ব্যর্থ পেমেন্ট সিমুলেট';
+
+  @override
+  String get releasePayoutButton => 'পে-আউট রিলিজ করুন (স্যান্ডবক্স)';
+
+  @override
+  String paymentStatusLabel(Object status) {
+    return 'পেমেন্ট অবস্থা: $status';
+  }
+
+  @override
+  String payoutStatusLabel(Object status) {
+    return 'পে-আউট অবস্থা: $status';
+  }
 }

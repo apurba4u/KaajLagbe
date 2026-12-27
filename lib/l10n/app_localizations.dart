@@ -3325,6 +3325,78 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।'**
   String get penaltyAppealSubmitted;
+
+  /// No description provided for @paymentsNavLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্টসমূহ'**
+  String get paymentsNavLabel;
+
+  /// No description provided for @adminPaymentsDeskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট ও পে-আউট ডেস্ক'**
+  String get adminPaymentsDeskTitle;
+
+  /// No description provided for @issueRefundButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফান্ড দিন'**
+  String get issueRefundButton;
+
+  /// No description provided for @refundReasonLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফান্ডের কারণ'**
+  String get refundReasonLabel;
+
+  /// No description provided for @refundIssuedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্যান্ডবক্স রিফান্ড সম্পন্ন হয়েছে।'**
+  String get refundIssuedSuccess;
+
+  /// No description provided for @heldPayoutsSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'আটকানো ও অপেক্ষমাণ পে-আউট'**
+  String get heldPayoutsSection;
+
+  /// No description provided for @allPaymentsSection.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্যান্ডবক্স পেমেন্টসমূহ'**
+  String get allPaymentsSection;
+
+  /// No description provided for @simulateSuccessLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সফল পেমেন্ট সিমুলেট'**
+  String get simulateSuccessLabel;
+
+  /// No description provided for @simulateFailureLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যর্থ পেমেন্ট সিমুলেট'**
+  String get simulateFailureLabel;
+
+  /// No description provided for @releasePayoutButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'পে-আউট রিলিজ করুন (স্যান্ডবক্স)'**
+  String get releasePayoutButton;
+
+  /// No description provided for @paymentStatusLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অবস্থা: {status}'**
+  String paymentStatusLabel(Object status);
+
+  /// No description provided for @payoutStatusLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পে-আউট অবস্থা: {status}'**
+  String payoutStatusLabel(Object status);
 }
 
 class _AppLocalizationsDelegate

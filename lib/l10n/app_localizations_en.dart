@@ -1722,4 +1722,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get penaltyAppealSubmitted =>
       'Penalty appeal submitted for admin review.';
+
+  @override
+  String get paymentsNavLabel => 'Payments';
+
+  @override
+  String get adminPaymentsDeskTitle => 'Payments & Payouts Desk';
+
+  @override
+  String get issueRefundButton => 'Issue Refund';
+
+  @override
+  String get refundReasonLabel => 'Refund Reason';
+
+  @override
+  String get refundIssuedSuccess => 'Sandbox refund issued.';
+
+  @override
+  String get heldPayoutsSection => 'Held & Pending Payouts';
+
+  @override
+  String get allPaymentsSection => 'Sandbox Payments';
+
+  @override
+  String get simulateSuccessLabel => 'Simulate Success';
+
+  @override
+  String get simulateFailureLabel => 'Simulate Failure';
+
+  @override
+  String get releasePayoutButton => 'Release Payout (Sandbox)';
+
+  @override
+  String paymentStatusLabel(Object status) {
+    return 'Payment Status: $status';
+  }
+
+  @override
+  String payoutStatusLabel(Object status) {
+    return 'Payout Status: $status';
+  }
 }

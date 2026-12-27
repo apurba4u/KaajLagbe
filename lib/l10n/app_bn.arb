@@ -644,5 +644,17 @@
   "penaltyReasonLabel": "শাস্তির কারণ",
   "suspensionEndsAtLabel": "স্থগিতাদেশ শেষ: {date}",
   "appealPenaltyButton": "স্থগিতাদেশের বিরুদ্ধে আপিল",
-  "penaltyAppealSubmitted": "আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।"
+  "penaltyAppealSubmitted": "আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।",
+  "paymentsNavLabel": "পেমেন্টসমূহ",
+  "adminPaymentsDeskTitle": "পেমেন্ট ও পে-আউট ডেস্ক",
+  "issueRefundButton": "রিফান্ড দিন",
+  "refundReasonLabel": "রিফান্ডের কারণ",
+  "refundIssuedSuccess": "স্যান্ডবক্স রিফান্ড সম্পন্ন হয়েছে।",
+  "heldPayoutsSection": "আটকানো ও অপেক্ষমাণ পে-আউট",
+  "allPaymentsSection": "স্যান্ডবক্স পেমেন্টসমূহ",
+  "simulateSuccessLabel": "সফল পেমেন্ট সিমুলেট",
+  "simulateFailureLabel": "ব্যর্থ পেমেন্ট সিমুলেট",
+  "releasePayoutButton": "পে-আউট রিলিজ করুন (স্যান্ডবক্স)",
+  "paymentStatusLabel": "পেমেন্ট অবস্থা: {status}",
+  "payoutStatusLabel": "পে-আউট অবস্থা: {status}"
 }

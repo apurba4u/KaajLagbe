@@ -5,6 +5,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/payment_models.dart';
+import '../payment_providers.dart';
 
 /// Secure Payment (Sandbox) screen faithfully implementing Stitch design `8b253ff604f843e792997a43105b0ed5`.
 /// Strictly enforces zero occurrences of the forbidden word (replaced by Secure Payment / ডিজিটাল সুরক্ষা).
@@ -28,18 +30,103 @@ class SecurePaymentScreen extends ConsumerStatefulWidget {
 
 class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
   String _selectedMethod = 'bkash';
+  String _simulateOutcome = 'success';
   bool _termsAccepted = true;
+  bool _isSubmitting = false;
+  late String _idempotencyKey;
 
-  void _handlePayment(BuildContext context, AppLocalizations l10n) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${l10n.securePaymentTitle}: Preview only (Sandbox mode - no real transaction)',
+  @override
+  void initState() {
+    super.initState();
+    _idempotencyKey =
+        'idem-${widget.bookingId ?? 'preview'}-${DateTime.now().microsecondsSinceEpoch}';
+  }
+
+  Future<void> _handlePayment(BuildContext context, AppLocalizations l10n) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    final effectiveBookingId = widget.bookingId ?? 'preview-booking-showcase';
+
+    try {
+      final payment =
+          await ref.read(paymentRepositoryProvider).createSandboxPayment(
+                bookingId: effectiveBookingId,
+                idempotencyKey: _idempotencyKey,
+                providerMethod: _selectedMethod,
+                simulateOutcome: _simulateOutcome,
+              );
+
+      if (payment.status == 'failed') {
+        // Generate a fresh idempotency key for the next retry after a failure
+        _idempotencyKey =
+            'idem-${widget.bookingId ?? 'preview'}-${DateTime.now().microsecondsSinceEpoch}';
+      }
+
+      ref.invalidate(bookingPaymentProvider(effectiveBookingId));
+      ref.invalidate(bookingPayoutProvider(effectiveBookingId));
+
+      if (!context.mounted) return;
+      final isPreview = widget.bookingId == null;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isPreview
+                ? '${l10n.securePaymentTitle}: Preview only (${payment.status})'
+                : '${l10n.paymentStatusLabel(payment.status.toUpperCase())} (${payment.providerRef ?? 'SANDBOX'})',
+          ),
+          duration: const Duration(seconds: 2),
+          backgroundColor:
+              payment.status == 'failed' ? AppColors.error : AppColors.secondary,
         ),
-        duration: const Duration(seconds: 2),
-        backgroundColor: AppColors.secondary,
-      ),
-    );
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _handleReleasePayout(
+    BuildContext context,
+    AppLocalizations l10n,
+    String bookingId,
+  ) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final payout = await ref
+          .read(paymentRepositoryProvider)
+          .releasePayoutSandbox(bookingId: bookingId);
+      ref.invalidate(bookingPayoutProvider(bookingId));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.payoutStatusLabel(payout.status.toUpperCase())),
+          backgroundColor:
+              payout.status == 'held' ? AppColors.tertiary : AppColors.secondary,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -108,6 +195,14 @@ class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
             _buildPaymentMethodsSection(l10n, isBangla),
             const SizedBox(height: 16),
 
+            // Sandbox Outcome Simulator & Live Status
+            _buildSandboxStatusSection(
+              context,
+              l10n,
+              widget.bookingId ?? 'preview-booking-showcase',
+            ),
+            const SizedBox(height: 16),
+
             // Terms & Conditions Checkbox
             _buildTermsRow(isBangla),
             const SizedBox(height: 20),
@@ -117,6 +212,102 @@ class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
             const SizedBox(height: 24),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSandboxStatusSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    String effectiveBookingId,
+  ) {
+    final paymentAsync = ref.watch(bookingPaymentProvider(effectiveBookingId));
+    final payoutAsync = ref.watch(bookingPayoutProvider(effectiveBookingId));
+    final SandboxPayment? payment = paymentAsync.valueOrNull;
+    final SandboxPayout? payout = payoutAsync.valueOrNull;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                key: const Key('simulate_success_chip'),
+                label: Text(l10n.simulateSuccessLabel),
+                selected: _simulateOutcome == 'success',
+                onSelected: (_) => setState(() => _simulateOutcome = 'success'),
+              ),
+              ChoiceChip(
+                key: const Key('simulate_failure_chip'),
+                label: Text(l10n.simulateFailureLabel),
+                selected: _simulateOutcome == 'failed',
+                onSelected: (_) => setState(() => _simulateOutcome = 'failed'),
+              ),
+            ],
+          ),
+          if (payment != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.paymentStatusLabel(payment.status.toUpperCase()),
+              style: AppTextStyles.labelLarge.copyWith(
+                fontWeight: FontWeight.bold,
+                color: payment.status == 'paid'
+                    ? AppColors.secondary
+                    : payment.status == 'failed'
+                        ? AppColors.error
+                        : AppColors.tertiary,
+              ),
+            ),
+            if (payment.providerRef != null)
+              Text(
+                'Ref: ${payment.providerRef}',
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+              ),
+          ],
+          if (payout != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.payoutStatusLabel(payout.status.toUpperCase()),
+              style: AppTextStyles.labelMedium.copyWith(
+                color: payout.status == 'released'
+                    ? AppColors.secondary
+                    : payout.status == 'held'
+                        ? AppColors.error
+                        : AppColors.tertiary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (payout.holdReason != null)
+              Text(
+                payout.holdReason!,
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+              ),
+            if (payout.status == 'pending') ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('release_payout_button'),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _handleReleasePayout(
+                          context,
+                          l10n,
+                          effectiveBookingId,
+                        ),
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                label: Text(l10n.releasePayoutButton),
+              ),
+            ],
+          ],
+        ],
       ),
     );
   }

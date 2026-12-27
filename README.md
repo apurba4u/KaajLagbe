@@ -307,6 +307,49 @@ select public.admin_lift_penalty(
 select action, target_type, metadata from public.audit_logs
 where action in ('admin_apply_penalty', 'admin_lift_penalty')
 order by created_at desc limit 5;
+
+-- 32. Failed sandbox payment is never marked paid (MUST HAVE status = 'failed')
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+select status, provider_ref from public.create_sandbox_payment(
+  (select id from public.bookings where customer_id = '00000000-0000-0000-0000-000000000001' limit 1),
+  'sql-check-fail-1',
+  'bkash',
+  'failed'
+);
+-- Expected Result: status = 'failed' (never 'paid')
+
+-- 33. Duplicate payment prevented (same idempotency_key returns existing row; new key on paid booking fails)
+select id, status from public.create_sandbox_payment(
+  (select id from public.bookings where customer_id = '00000000-0000-0000-0000-000000000001' limit 1),
+  'sql-check-ok-1',
+  'bkash',
+  'success'
+);
+select id, status from public.create_sandbox_payment(
+  (select id from public.bookings where customer_id = '00000000-0000-0000-0000-000000000001' limit 1),
+  'sql-check-ok-1', -- duplicate key returns exact same payment id
+  'bkash',
+  'success'
+);
+select public.create_sandbox_payment(
+  (select id from public.bookings where customer_id = '00000000-0000-0000-0000-000000000001' limit 1),
+  'sql-check-ok-2', -- new key for same paid booking MUST FAIL
+  'bkash',
+  'success'
+);
+-- Expected Result on 3rd call:
+-- ERROR: Duplicate payment: A payment already exists for this booking.
+
+-- 34. Payout is held during active dispute
+select status, hold_reason from public.release_payout_sandbox(
+  (select booking_id from public.complaints where status in ('open', 'under_review', 'appealed') limit 1)
+);
+-- Expected Result: status = 'held'
+
+-- 35. Client cannot write payment or payout status directly (MUST FAIL)
+update public.payments set status = 'paid' where customer_id = '00000000-0000-0000-0000-000000000001';
+-- Expected Result:
+-- 0 rows updated (blocked by RLS) or ERROR: Unauthorized: Payment and payout records can only be modified via server-side RPCs.
 ```
 
 ---

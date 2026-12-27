@@ -644,5 +644,17 @@
   "penaltyReasonLabel": "Penalty Reason",
   "suspensionEndsAtLabel": "Suspension ends: {date}",
   "appealPenaltyButton": "Appeal Suspension / Penalty",
-  "penaltyAppealSubmitted": "Penalty appeal submitted for admin review."
+  "penaltyAppealSubmitted": "Penalty appeal submitted for admin review.",
+  "paymentsNavLabel": "Payments",
+  "adminPaymentsDeskTitle": "Payments & Payouts Desk",
+  "issueRefundButton": "Issue Refund",
+  "refundReasonLabel": "Refund Reason",
+  "refundIssuedSuccess": "Sandbox refund issued.",
+  "heldPayoutsSection": "Held & Pending Payouts",
+  "allPaymentsSection": "Sandbox Payments",
+  "simulateSuccessLabel": "Simulate Success",
+  "simulateFailureLabel": "Simulate Failure",
+  "releasePayoutButton": "Release Payout (Sandbox)",
+  "paymentStatusLabel": "Payment Status: {status}",
+  "payoutStatusLabel": "Payout Status: {status}"
 }

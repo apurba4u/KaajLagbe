@@ -9,6 +9,7 @@ import '../../../auth/presentation/auth_providers.dart';
 import '../../../auth/presentation/screens/phone_login_screen.dart';
 import 'admin_complaints_desk_screen.dart';
 import 'admin_overview_screen.dart';
+import 'admin_payments_desk_screen.dart';
 import 'admin_penalties_desk_screen.dart';
 import 'admin_verification_desk_screen.dart';
 
@@ -196,6 +197,7 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
       const AdminVerificationDeskScreen(showAppBar: false),
       const AdminComplaintsDeskScreen(showAppBar: false),
       const AdminPenaltiesDeskScreen(showAppBar: false),
+      const AdminPaymentsDeskScreen(showAppBar: false),
     ];
 
     return Scaffold(
@@ -284,6 +286,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                       selectedIcon: const Icon(Icons.block_rounded),
                       label: Text(l10n.penaltiesNavLabel),
                     ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.payments_outlined),
+                      selectedIcon: const Icon(Icons.payments_rounded),
+                      label: Text(l10n.paymentsNavLabel),
+                    ),
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppColors.outline),
@@ -316,6 +323,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                   icon: const Icon(Icons.block_outlined),
                   selectedIcon: const Icon(Icons.block_rounded),
                   label: l10n.penaltiesNavLabel,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.payments_outlined),
+                  selectedIcon: const Icon(Icons.payments_rounded),
+                  label: l10n.paymentsNavLabel,
                 ),
               ],
             ),
