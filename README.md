@@ -79,6 +79,31 @@ set full_name = 'Updated Name'
 where id = '00000000-0000-0000-0000-000000000001';
 -- Expected Result:
 -- UPDATE 1
+
+-- 5. Non-admin cannot call review_identity_verification RPC (MUST FAIL)
+select public.review_identity_verification(
+  (select id from public.identity_verifications limit 1),
+  'approved',
+  null
+);
+-- Expected Result:
+-- ERROR: Unauthorized: Only administrators can review identity verifications.
+
+-- 6. User cannot insert pre-approved verification (MUST FAIL RLS)
+insert into public.identity_verifications (user_id, document_type, document_number, front_path, selfie_path, status)
+values ('00000000-0000-0000-0000-000000000001', 'nid', '1234567890', 'a.jpg', 'b.jpg', 'approved');
+-- Expected Result:
+-- ERROR: new row violates row-level security policy for table "identity_verifications"
+
+-- 7. Duplicate labour skill is rejected & score/badge_active are not client-writable (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+update public.labour_skills set score = 999, badge_active = true where labour_id = '00000000-0000-0000-0000-000000000003';
+-- Expected Result:
+-- ERROR: Unauthorized: Skill score and badge status are calculated strictly server-side.
+
+-- 8. Verify identity-documents storage bucket is private
+select id, public from storage.buckets where id = 'identity-documents';
+-- Expected Result: public = false
 ```
 
 ---
