@@ -35,6 +35,96 @@ lib/
 
 ---
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    Mobile["Flutter Mobile App (BN / EN)"] -->|"Supabase Auth + RPC + RLS"| Supa["Supabase (PostgreSQL + Auth + Storage + Realtime)"]
+    Admin["Flutter Web Admin Portal (lib/admin_main.dart)"] -->|"Admin-only RPCs & RLS"| Supa
+    Supa -->|"DB Webhook on notifications INSERT"| Edge["Edge Function: send-fcm-notification"]
+    Edge -->|"Optional FCM HTTP v1"| FCM["Firebase Cloud Messaging"]
+    FCM -.->|"Push (when FCM_ENABLED=true)"| Mobile
+```
+
+---
+
+## Database Tables
+
+| Table | Purpose |
+| :--- | :--- |
+| `users` | User profiles, `role` (`customer`/`labour`/`admin`), and `account_status` |
+| `identity_verifications` | NID / Passport submissions and admin review status |
+| `skills` | Master catalogue of marketplace skills |
+| `labour_profiles` | Worker bio, service area, hourly rate, and working hours |
+| `labour_skills` | Worker-claimed skills with server-calculated `score` and `badge_active` |
+| `jobs` | Customer job postings |
+| `chat_messages` | Job-linked real-time messages between customer and labour |
+| `bookings` | Scheduled bookings with work-hour matching and status lifecycle |
+| `booking_status_history` | Immutable audit trail of booking state transitions |
+| `work_breaks` | Optional scheduled rest breaks on a booking |
+| `booking_checkin_codes` | 6-digit OTP and QR payload for on-site verification |
+| `work_sessions` | Verified on-site check-in/check-out records and attempt locks |
+| `skill_votes` | Customer post-completion votes (`+1` / `-0.5`) per `(customer, labour, skill)` |
+| `complaints` | Booking disputes filed by participants |
+| `complaint_evidence` | Private evidence file references (`complaint-evidence` bucket) |
+| `complaint_responses` | Counter-party responses |
+| `complaint_appeals` | Appeals on admin decisions |
+| `penalties` | Admin-issued suspensions, restrictions, holds, and permanent bans |
+| `payments` | Secure Payment (Sandbox) transactions with `idempotency_key` |
+| `payouts` | Simulated worker payouts (`pending` / `released` / `held`) |
+| `refunds` | Admin-issued sandbox refunds |
+| `notifications` | In-app notification inbox |
+| `device_tokens` | Optional FCM device tokens (own-row RLS) |
+| `audit_logs` | Server-side audit trail for sensitive actions |
+
+---
+
+## Business Rules (BR-01..BR-15)
+
+| Rule | Description | Enforced In |
+| :--- | :--- | :--- |
+| **BR-01** | Phone number (+880) is the primary identity; no password reset needed | Supabase Auth + `PhoneLoginScreen` |
+| **BR-02** | Role & `account_status` cannot be changed by clients | `enforce_user_immutability()` trigger |
+| **BR-03** | NID documents & complaint evidence are stored in private buckets | `identity-documents`, `complaint-evidence` (`public = false`) + signed URLs |
+| **BR-04** | Only approved users (`account_status = 'approved'`) can post jobs, book, accept, check in/out, pay, or vote | `assert_active_user()`, RLS policies, `BusinessRuleValidators` |
+| **BR-05** | `search_labours` only returns approved labours | `search_labours()` RPC |
+| **BR-06** | Chat is private to sender and receiver and linked to a job | `chat_messages` RLS |
+| **BR-07** | Booking hours must fall strictly within labour's working hours | `create_booking()` RPC + `BusinessRuleValidators.isWorkHourMatching` |
+| **BR-08** | Booking status can only transition via server-side RPCs and is logged | `enforce_booking_status_immutability()` + `booking_status_history` |
+| **BR-09** | On-site check-in requires valid 6-digit OTP/QR within booking window (5-attempt lock) | `check_in()` RPC |
+| **BR-10** | Skill vote requires completed booking + completed work session; 1 vote per `(customer, labour, skill)` | `cast_skill_vote()` RPC + `skill_votes` unique index |
+| **BR-11** | Skill score (`+1` / `-0.5`, floor `0.0`) & badge (`>= 200`) are calculated server-side | `recalculate_labour_skill_score()` RPC |
+| **BR-12** | Complaints lock booking to `disputed` and hold payout | `submit_complaint()` + `release_payout_sandbox()` |
+| **BR-13** | Penalties require `partial` or `confirmed` complaint decision + reason | `admin_apply_penalty()` RPC |
+| **BR-14** | Permanent ban requires >= 3 confirmed serious violations (never IP-based) | `admin_apply_penalty()` RPC |
+| **BR-15** | Sandbox payment uses `idempotency_key`; failed payment is never `paid`; clients cannot write payment status | `create_sandbox_payment()` + `enforce_payment_immutability()` |
+
+---
+
+## Running Mobile & Admin Web
+
+- **Mobile App (Android / iOS)**:
+  ```bash
+  flutter run
+  ```
+- **Admin Web Portal**:
+  ```bash
+  flutter run -d chrome -t lib/admin_main.dart
+  ```
+- **Release Build**:
+  In release builds (`kReleaseMode == true`), `DESIGN_PREVIEW` is hard-locked to `false` and `OTP_REQUIRED` is hard-locked to `true` regardless of `.env`.
+
+---
+
+## Known Limitations & Later-Phase Items
+
+- **Secure Payment (Sandbox)**: Payments and payouts are simulated (`No real money is held or moved in this demo`). Real MFS (bKash/Nagad) gateway integration is a later-phase item.
+- **SMS OTP**: Demo uses Supabase test phone numbers (`123456`) or debug-only `OTP_REQUIRED=false`. Production requires a live SMS provider (e.g., Twilio).
+- **Biometrics & Live GPS**: No biometric authentication is claimed or implemented; live background GPS tracking is a later-phase item.
+- **Push Notifications**: In-app notifications work out of the box; FCM push is optional (`FCM_ENABLED=false` by default).
+
+---
+
 ## Authentication & Account Recovery
 
 KaajLagbe utilizes passwordless Phone Number Authentication via Supabase SMS OTP:
