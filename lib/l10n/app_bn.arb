@@ -634,5 +634,15 @@
   "decisionNoViolation": "কোনো লঙ্ঘন নেই",
   "decisionPartial": "আংশিক",
   "decisionConfirmed": "অভিযোগ প্রমাণিত",
-  "reportIssueButton": "অভিযোগ জানান"
+  "reportIssueButton": "অভিযোগ জানান",
+  "penaltiesNavLabel": "শাস্তিসমূহ",
+  "adminPenaltiesDeskTitle": "শাস্তি ও আপিল ডেস্ক",
+  "applyPenaltyButton": "শাস্তি প্রয়োগ করুন",
+  "liftPenaltyButton": "শাস্তি প্রত্যাহার করুন",
+  "approveAppealButton": "আপিল মঞ্জুর",
+  "rejectAppealButton": "আপিল প্রত্যাখ্যান",
+  "penaltyReasonLabel": "শাস্তির কারণ",
+  "suspensionEndsAtLabel": "স্থগিতাদেশ শেষ: {date}",
+  "appealPenaltyButton": "স্থগিতাদেশের বিরুদ্ধে আপিল",
+  "penaltyAppealSubmitted": "আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।"
 }

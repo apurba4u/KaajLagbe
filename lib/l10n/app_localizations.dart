@@ -3265,6 +3265,66 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অভিযোগ জানান'**
   String get reportIssueButton;
+
+  /// No description provided for @penaltiesNavLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাস্তিসমূহ'**
+  String get penaltiesNavLabel;
+
+  /// No description provided for @adminPenaltiesDeskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাস্তি ও আপিল ডেস্ক'**
+  String get adminPenaltiesDeskTitle;
+
+  /// No description provided for @applyPenaltyButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাস্তি প্রয়োগ করুন'**
+  String get applyPenaltyButton;
+
+  /// No description provided for @liftPenaltyButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাস্তি প্রত্যাহার করুন'**
+  String get liftPenaltyButton;
+
+  /// No description provided for @approveAppealButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল মঞ্জুর'**
+  String get approveAppealButton;
+
+  /// No description provided for @rejectAppealButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল প্রত্যাখ্যান'**
+  String get rejectAppealButton;
+
+  /// No description provided for @penaltyReasonLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাস্তির কারণ'**
+  String get penaltyReasonLabel;
+
+  /// No description provided for @suspensionEndsAtLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্থগিতাদেশ শেষ: {date}'**
+  String suspensionEndsAtLabel(Object date);
+
+  /// No description provided for @appealPenaltyButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্থগিতাদেশের বিরুদ্ধে আপিল'**
+  String get appealPenaltyButton;
+
+  /// No description provided for @penaltyAppealSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।'**
+  String get penaltyAppealSubmitted;
 }
 
 class _AppLocalizationsDelegate

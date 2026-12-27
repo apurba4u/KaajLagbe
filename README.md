@@ -259,6 +259,54 @@ select public.admin_issue_decision(
 );
 -- Expected Result:
 -- ERROR: Unauthorized: Only administrators can issue complaint decisions.
+
+-- 27. No penalty without confirmed or partial complaint decision (MUST FAIL for no_violation)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000006'; -- Admin
+select public.admin_apply_penalty(
+  (select id from public.complaints where decision = 'no_violation' limit 1),
+  '00000000-0000-0000-0000-000000000003',
+  'temporary_suspension',
+  'Should fail on no_violation'
+);
+-- Expected Result:
+-- ERROR: Invalid complaint decision: Penalties require a partial or confirmed complaint decision.
+
+-- 28. Permanent ban requires at least 3 confirmed violations (MUST FAIL with < 3)
+select public.admin_apply_penalty(
+  (select id from public.complaints where decision = 'confirmed' limit 1),
+  '00000000-0000-0000-0000-000000000003',
+  'permanent_ban',
+  'Attempting ban with fewer than 3 confirmed violations'
+);
+-- Expected Result:
+-- ERROR: Permanent ban requires at least 3 confirmed serious violations for this user.
+
+-- 29. Non-admin cannot apply or lift penalties (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+select public.admin_apply_penalty(
+  (select id from public.complaints where decision in ('partial','confirmed') limit 1),
+  '00000000-0000-0000-0000-000000000003',
+  'booking_restriction',
+  'Non-admin attempt'
+);
+-- Expected Result:
+-- ERROR: Unauthorized: Only administrators can apply penalties.
+
+-- 30. Suspended user cannot book, accept, post job, check in, or vote (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003'; -- Suppose suspended
+select public.accept_booking((select id from public.bookings where status = 'pending' limit 1));
+-- Expected Result:
+-- ERROR: Unauthorized: Only approved labours can accept bookings.
+
+-- 31. Lifting a penalty restores account_status = 'approved' and is audited
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000006'; -- Admin
+select public.admin_lift_penalty(
+  (select id from public.penalties where status = 'active' limit 1),
+  'Appeal approved after verification'
+);
+select action, target_type, metadata from public.audit_logs
+where action in ('admin_apply_penalty', 'admin_lift_penalty')
+order by created_at desc limit 5;
 ```
 
 ---

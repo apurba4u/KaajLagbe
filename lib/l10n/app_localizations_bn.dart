@@ -1694,4 +1694,37 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reportIssueButton => 'অভিযোগ জানান';
+
+  @override
+  String get penaltiesNavLabel => 'শাস্তিসমূহ';
+
+  @override
+  String get adminPenaltiesDeskTitle => 'শাস্তি ও আপিল ডেস্ক';
+
+  @override
+  String get applyPenaltyButton => 'শাস্তি প্রয়োগ করুন';
+
+  @override
+  String get liftPenaltyButton => 'শাস্তি প্রত্যাহার করুন';
+
+  @override
+  String get approveAppealButton => 'আপিল মঞ্জুর';
+
+  @override
+  String get rejectAppealButton => 'আপিল প্রত্যাখ্যান';
+
+  @override
+  String get penaltyReasonLabel => 'শাস্তির কারণ';
+
+  @override
+  String suspensionEndsAtLabel(Object date) {
+    return 'স্থগিতাদেশ শেষ: $date';
+  }
+
+  @override
+  String get appealPenaltyButton => 'স্থগিতাদেশের বিরুদ্ধে আপিল';
+
+  @override
+  String get penaltyAppealSubmitted =>
+      'আপিলটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।';
 }

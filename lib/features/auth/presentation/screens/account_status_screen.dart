@@ -4,14 +4,17 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/presentation/widgets/language_toggle_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../dispute/domain/penalty.dart';
+import '../../../dispute/presentation/penalty_providers.dart';
 import '../../../verification/presentation/screens/identity_verification_screen.dart';
 import '../auth_providers.dart';
 
 /// Screen displayed when a user's account is in a non-approved state
 /// (Pending Verification, Rejected, Suspended, or Permanently Banned).
 /// Strictly blocks access to marketplace features.
-class AccountStatusScreen extends ConsumerWidget {
+class AccountStatusScreen extends ConsumerStatefulWidget {
   final AccountStatus status;
 
   const AccountStatusScreen({
@@ -20,9 +23,82 @@ class AccountStatusScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountStatusScreen> createState() => _AccountStatusScreenState();
+}
+
+class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.status == AccountStatus.suspended) {
+      Future.microtask(_checkAutoLift);
+    }
+  }
+
+  Future<void> _checkAutoLift() async {
+    try {
+      final refreshed =
+          await ref.read(penaltyRepositoryProvider).refreshMyAccountStatus();
+      if (refreshed == 'approved' && mounted) {
+        ref.invalidate(currentUserProfileProvider);
+      }
+    } catch (_) {
+      // Ignore transient errors during background auto-lift check.
+    }
+  }
+
+  Future<void> _handleRefresh() async {
+    if (widget.status == AccountStatus.suspended) {
+      await _checkAutoLift();
+    }
+    ref.invalidate(currentUserProfileProvider);
+    ref.invalidate(myPenaltiesProvider);
+  }
+
+  Future<void> _showAppealDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+    Penalty penalty,
+  ) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => _AppealReasonDialog(l10n: l10n),
+    );
+
+    if (reason == null || reason.isEmpty || !context.mounted) return;
+    try {
+      await ref.read(penaltyRepositoryProvider).appealPenalty(
+            penaltyId: penalty.id,
+            reason: reason,
+          );
+      ref.invalidate(myPenaltiesProvider);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.penaltyAppealSubmitted),
+          backgroundColor: AppColors.secondary,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final status = widget.status;
     final statusConfig = _getStatusConfig(status, l10n);
+    final isSuspendedOrBanned = status == AccountStatus.suspended ||
+        status == AccountStatus.permanentlyBanned;
+    final penaltiesAsync =
+        isSuspendedOrBanned ? ref.watch(myPenaltiesProvider) : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -36,7 +112,7 @@ class AccountStatusScreen extends ConsumerWidget {
             tooltip: l10n.refreshStatus,
             icon: const Icon(Icons.refresh_rounded, color: AppColors.onSurface),
             onPressed: () {
-              ref.invalidate(currentUserProfileProvider);
+              _handleRefresh();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(l10n.refreshingStatus),
@@ -159,6 +235,102 @@ class AccountStatusScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
               ],
 
+              // Active Penalty / Suspension Details & Appeal
+              if (isSuspendedOrBanned && penaltiesAsync != null)
+                penaltiesAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: CircularProgressIndicator(),
+                  ),
+                  error: (_, _) => const SizedBox.shrink(),
+                  data: (penalties) {
+                    final activePenalties = penalties
+                        .where((p) => p.status == 'active')
+                        .toList();
+                    if (activePenalties.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    final penalty = activePenalties.first;
+                    final langCode = Localizations.localeOf(context).languageCode;
+                    final endDateRaw =
+                        penalty.endsAt?.toLocal().toIso8601String().split('T').first;
+                    final endDateDisplay = endDateRaw != null
+                        ? NumberFormatter.formatNumber(endDateRaw, languageCode: langCode)
+                        : null;
+
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.penaltyReasonLabel,
+                            style: AppTextStyles.labelLarge.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.error,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            penalty.reason,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                          if (endDateDisplay != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.suspensionEndsAtLabel(endDateDisplay),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (penalty.appealStatus != 'none') ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              '${l10n.appealDecisionLabel}: ${penalty.appealStatus.toUpperCase()}'
+                              '${penalty.appealReason != null && penalty.appealReason!.isNotEmpty ? ' — ${penalty.appealReason}' : ''}',
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.tertiary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (penalty.appealStatus == 'none') ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                key: const Key('appeal_penalty_button'),
+                                icon: const Icon(Icons.gavel_rounded),
+                                label: Text(l10n.appealPenaltyButton),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.primary,
+                                  side: const BorderSide(color: AppColors.primary),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onPressed: () =>
+                                    _showAppealDialog(context, l10n, penalty),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+
               // Marketplace Protection Banner
               Container(
                 width: double.infinity,
@@ -247,9 +419,7 @@ class AccountStatusScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
-                          ref.invalidate(currentUserProfileProvider);
-                        },
+                        onPressed: _handleRefresh,
                       )
                     : ElevatedButton.icon(
                         icon: const Icon(Icons.refresh_rounded),
@@ -261,9 +431,7 @@ class AccountStatusScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
-                          ref.invalidate(currentUserProfileProvider);
-                        },
+                        onPressed: _handleRefresh,
                       ),
               ),
 
@@ -422,6 +590,52 @@ class AccountStatusScreen extends ConsumerWidget {
           badgeBg: AppColors.errorContainer.withValues(alpha: 0.3),
         );
     }
+  }
+}
+
+class _AppealReasonDialog extends StatefulWidget {
+  final AppLocalizations l10n;
+
+  const _AppealReasonDialog({required this.l10n});
+
+  @override
+  State<_AppealReasonDialog> createState() => _AppealReasonDialogState();
+}
+
+class _AppealReasonDialogState extends State<_AppealReasonDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.l10n.appealPenaltyButton),
+      content: TextField(
+        key: const Key('penalty_appeal_reason_field'),
+        controller: _controller,
+        maxLines: 3,
+        decoration: InputDecoration(
+          labelText: widget.l10n.appealDecisionLabel,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.l10n.adminCancel),
+        ),
+        ElevatedButton(
+          key: const Key('submit_penalty_appeal_btn'),
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(widget.l10n.appealDecisionLabel),
+        ),
+      ],
+    );
   }
 }
 

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../dispute/domain/complaint.dart';
 import '../../../dispute/presentation/dispute_providers.dart';
+import '../../../dispute/presentation/penalty_providers.dart';
 
 /// Admin Web Complaints & Disputes Desk:
 /// Lists complaints, loads private evidence via signed URLs, shows party
@@ -174,17 +175,121 @@ class _AdminComplaintCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 12),
-          ElevatedButton.icon(
-            key: Key('issue_decision_btn_${complaint.id}'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.onPrimary,
-            ),
-            onPressed: () => _showDecisionDialog(context, ref, l10n),
-            icon: const Icon(Icons.gavel_rounded, size: 16),
-            label: Text(l10n.issueDecisionButton),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ElevatedButton.icon(
+                key: Key('issue_decision_btn_${complaint.id}'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                ),
+                onPressed: () => _showDecisionDialog(context, ref, l10n),
+                icon: const Icon(Icons.gavel_rounded, size: 16),
+                label: Text(l10n.issueDecisionButton),
+              ),
+              if (complaint.decision == 'partial' || complaint.decision == 'confirmed')
+                OutlinedButton.icon(
+                  key: Key('apply_penalty_btn_${complaint.id}'),
+                  onPressed: () => _showApplyPenaltyDialog(context, ref, l10n),
+                  icon: const Icon(Icons.block_rounded, size: 16, color: AppColors.error),
+                  label: Text(l10n.applyPenaltyButton),
+                ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _showApplyPenaltyDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    String penaltyType = 'temporary_suspension';
+    final reasonController = TextEditingController();
+    final messenger = ScaffoldMessenger.of(context);
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(l10n.applyPenaltyButton),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: penaltyType,
+                items: const [
+                  DropdownMenuItem(
+                    value: 'temporary_suspension',
+                    child: Text('Temporary Suspension (7d)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'booking_restriction',
+                    child: Text('Booking Restriction'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'payout_hold',
+                    child: Text('Payout Hold'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'score_correction',
+                    child: Text('Score Correction'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'permanent_ban',
+                    child: Text('Permanent Ban (3+ confirmed)'),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => penaltyType = v);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: l10n.penaltyReasonLabel,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final reason = reasonController.text.trim();
+                if (reason.isEmpty) return;
+                Navigator.of(ctx).pop();
+                try {
+                  await ref.read(penaltyRepositoryProvider).applyPenalty(
+                        complaintId: complaint.id,
+                        userId: complaint.againstId,
+                        penaltyType: penaltyType,
+                        reason: reason,
+                      );
+                  ref.invalidate(adminPenaltiesProvider);
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(e.toString().replaceFirst('Exception: ', '')),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              },
+              child: Text(l10n.applyPenaltyButton),
+            ),
+          ],
+        ),
       ),
     );
   }

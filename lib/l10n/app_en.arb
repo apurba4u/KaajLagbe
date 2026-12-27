@@ -634,5 +634,15 @@
   "decisionNoViolation": "No Violation",
   "decisionPartial": "Partial",
   "decisionConfirmed": "Confirmed Violation",
-  "reportIssueButton": "Report Issue"
+  "reportIssueButton": "Report Issue",
+  "penaltiesNavLabel": "Penalties",
+  "adminPenaltiesDeskTitle": "Penalties & Appeals Desk",
+  "applyPenaltyButton": "Apply Penalty",
+  "liftPenaltyButton": "Lift Penalty",
+  "approveAppealButton": "Approve Appeal",
+  "rejectAppealButton": "Reject Appeal",
+  "penaltyReasonLabel": "Penalty Reason",
+  "suspensionEndsAtLabel": "Suspension ends: {date}",
+  "appealPenaltyButton": "Appeal Suspension / Penalty",
+  "penaltyAppealSubmitted": "Penalty appeal submitted for admin review."
 }

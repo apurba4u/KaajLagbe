@@ -1689,4 +1689,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportIssueButton => 'Report Issue';
+
+  @override
+  String get penaltiesNavLabel => 'Penalties';
+
+  @override
+  String get adminPenaltiesDeskTitle => 'Penalties & Appeals Desk';
+
+  @override
+  String get applyPenaltyButton => 'Apply Penalty';
+
+  @override
+  String get liftPenaltyButton => 'Lift Penalty';
+
+  @override
+  String get approveAppealButton => 'Approve Appeal';
+
+  @override
+  String get rejectAppealButton => 'Reject Appeal';
+
+  @override
+  String get penaltyReasonLabel => 'Penalty Reason';
+
+  @override
+  String suspensionEndsAtLabel(Object date) {
+    return 'Suspension ends: $date';
+  }
+
+  @override
+  String get appealPenaltyButton => 'Appeal Suspension / Penalty';
+
+  @override
+  String get penaltyAppealSubmitted =>
+      'Penalty appeal submitted for admin review.';
 }

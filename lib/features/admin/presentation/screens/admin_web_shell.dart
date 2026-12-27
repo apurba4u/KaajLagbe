@@ -9,6 +9,7 @@ import '../../../auth/presentation/auth_providers.dart';
 import '../../../auth/presentation/screens/phone_login_screen.dart';
 import 'admin_complaints_desk_screen.dart';
 import 'admin_overview_screen.dart';
+import 'admin_penalties_desk_screen.dart';
 import 'admin_verification_desk_screen.dart';
 
 /// Authentication gate for the Flutter Web Admin Portal (`lib/admin_main.dart`).
@@ -194,6 +195,7 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
       ),
       const AdminVerificationDeskScreen(showAppBar: false),
       const AdminComplaintsDeskScreen(showAppBar: false),
+      const AdminPenaltiesDeskScreen(showAppBar: false),
     ];
 
     return Scaffold(
@@ -277,6 +279,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                       selectedIcon: const Icon(Icons.gavel_rounded),
                       label: Text(l10n.complaintsNavLabel),
                     ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.block_outlined),
+                      selectedIcon: const Icon(Icons.block_rounded),
+                      label: Text(l10n.penaltiesNavLabel),
+                    ),
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppColors.outline),
@@ -304,6 +311,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                   icon: const Icon(Icons.gavel_outlined),
                   selectedIcon: const Icon(Icons.gavel_rounded),
                   label: l10n.complaintsNavLabel,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.block_outlined),
+                  selectedIcon: const Icon(Icons.block_rounded),
+                  label: l10n.penaltiesNavLabel,
                 ),
               ],
             ),
