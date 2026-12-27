@@ -2983,6 +2983,126 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সব পড়া হয়েছে'**
   String get notificationsMarkAllRead;
+
+  /// No description provided for @postJobTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজ পোস্ট করুন'**
+  String get postJobTitle;
+
+  /// No description provided for @myJobsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার পোস্ট করা কাজ'**
+  String get myJobsTitle;
+
+  /// No description provided for @jobTitleLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজের শিরোনাম'**
+  String get jobTitleLabel;
+
+  /// No description provided for @jobDescriptionLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিবরণ'**
+  String get jobDescriptionLabel;
+
+  /// No description provided for @jobCategoryLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রয়োজনীয় দক্ষতা'**
+  String get jobCategoryLabel;
+
+  /// No description provided for @jobLocationLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'এলাকা / ঠিকানা'**
+  String get jobLocationLabel;
+
+  /// No description provided for @jobWorkDateLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজের তারিখ'**
+  String get jobWorkDateLabel;
+
+  /// No description provided for @jobStartTimeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুরুর সময়'**
+  String get jobStartTimeLabel;
+
+  /// No description provided for @jobEndTimeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষের সময়'**
+  String get jobEndTimeLabel;
+
+  /// No description provided for @jobBudgetLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাজেট (৳)'**
+  String get jobBudgetLabel;
+
+  /// No description provided for @jobInstructionsLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিশেষ নির্দেশনা'**
+  String get jobInstructionsLabel;
+
+  /// No description provided for @jobSubmitCta.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজ প্রকাশ করুন'**
+  String get jobSubmitCta;
+
+  /// No description provided for @jobPostedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজ সফলভাবে পোস্ট হয়েছে!'**
+  String get jobPostedSuccess;
+
+  /// No description provided for @jobEmptyMyJobs.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি এখনো কোনো কাজ পোস্ট করেননি।'**
+  String get jobEmptyMyJobs;
+
+  /// No description provided for @jobApprovalRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধুমাত্র যাচাইকৃত (অনুমোদিত) গ্রাহকরাই কাজ পোস্ট করতে পারবেন।'**
+  String get jobApprovalRequired;
+
+  /// No description provided for @jobFieldRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ঘরটি পূরণ করা আবশ্যিক।'**
+  String get jobFieldRequired;
+
+  /// No description provided for @jobStatusOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'খোলা'**
+  String get jobStatusOpen;
+
+  /// No description provided for @jobStatusBooked.
+  ///
+  /// In bn, this message translates to:
+  /// **'বুকড'**
+  String get jobStatusBooked;
+
+  /// No description provided for @jobStatusCancelled.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get jobStatusCancelled;
+
+  /// No description provided for @jobOpenJobsFeed.
+  ///
+  /// In bn, this message translates to:
+  /// **'আশেপাশের খোলা কাজ'**
+  String get jobOpenJobsFeed;
 }
 
 class _AppLocalizationsDelegate

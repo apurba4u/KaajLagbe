@@ -1550,4 +1550,65 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get notificationsMarkAllRead => 'সব পড়া হয়েছে';
+
+  @override
+  String get postJobTitle => 'কাজ পোস্ট করুন';
+
+  @override
+  String get myJobsTitle => 'আমার পোস্ট করা কাজ';
+
+  @override
+  String get jobTitleLabel => 'কাজের শিরোনাম';
+
+  @override
+  String get jobDescriptionLabel => 'বিবরণ';
+
+  @override
+  String get jobCategoryLabel => 'প্রয়োজনীয় দক্ষতা';
+
+  @override
+  String get jobLocationLabel => 'এলাকা / ঠিকানা';
+
+  @override
+  String get jobWorkDateLabel => 'কাজের তারিখ';
+
+  @override
+  String get jobStartTimeLabel => 'শুরুর সময়';
+
+  @override
+  String get jobEndTimeLabel => 'শেষের সময়';
+
+  @override
+  String get jobBudgetLabel => 'বাজেট (৳)';
+
+  @override
+  String get jobInstructionsLabel => 'বিশেষ নির্দেশনা';
+
+  @override
+  String get jobSubmitCta => 'কাজ প্রকাশ করুন';
+
+  @override
+  String get jobPostedSuccess => 'কাজ সফলভাবে পোস্ট হয়েছে!';
+
+  @override
+  String get jobEmptyMyJobs => 'আপনি এখনো কোনো কাজ পোস্ট করেননি।';
+
+  @override
+  String get jobApprovalRequired =>
+      'শুধুমাত্র যাচাইকৃত (অনুমোদিত) গ্রাহকরাই কাজ পোস্ট করতে পারবেন।';
+
+  @override
+  String get jobFieldRequired => 'এই ঘরটি পূরণ করা আবশ্যিক।';
+
+  @override
+  String get jobStatusOpen => 'খোলা';
+
+  @override
+  String get jobStatusBooked => 'বুকড';
+
+  @override
+  String get jobStatusCancelled => 'বাতিল';
+
+  @override
+  String get jobOpenJobsFeed => 'আশেপাশের খোলা কাজ';
 }

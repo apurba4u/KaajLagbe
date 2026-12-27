@@ -450,4 +450,67 @@ begin
     account_status = 'approved'
   where id = v_admin_id;
 
+  -- ---------------------------------------------------------------------------
+  -- 7. DEMO JOBS FOR RAHIM (Customer #1)
+  -- ---------------------------------------------------------------------------
+  if v_skill_electrician is not null then
+    insert into public.jobs (
+      id, customer_id, title, description, skill_id, location,
+      work_date, start_time, end_time, budget, instructions, status
+    ) values (
+      '10000000-0000-0000-0000-000000000001'::uuid,
+      v_customer1_id,
+      'Ceiling Fan & Main Switchboard Repair',
+      'Living room ceiling fan regulator sparked and main switchboard needs inspection.',
+      v_skill_electrician,
+      'Mirpur 10, Dhaka',
+      current_date + 1,
+      '10:00',
+      '12:00',
+      700,
+      'Please bring insulated pliers and voltage tester.',
+      'open'
+    ) on conflict (id) do nothing;
+  end if;
+
+  if v_skill_plumber is not null then
+    insert into public.jobs (
+      id, customer_id, title, description, skill_id, location,
+      work_date, start_time, end_time, budget, instructions, status
+    ) values (
+      '10000000-0000-0000-0000-000000000002'::uuid,
+      v_customer1_id,
+      'Kitchen Sink Pipe Leak Fix',
+      'Water leaking under the kitchen sink trap.',
+      v_skill_plumber,
+      'Mirpur 11, Dhaka',
+      current_date + 2,
+      '14:00',
+      '16:00',
+      550,
+      'Ring bell on 3rd floor.',
+      'open'
+    ) on conflict (id) do nothing;
+  end if;
+
+  if v_skill_cleaner is not null then
+    insert into public.jobs (
+      id, customer_id, title, description, skill_id, location,
+      work_date, start_time, end_time, budget, instructions, status
+    ) values (
+      '10000000-0000-0000-0000-000000000003'::uuid,
+      v_customer1_id,
+      '2-Bedroom Apartment Deep Cleaning',
+      'Full floor scrubbing, balcony wash, and kitchen hood degreasing.',
+      v_skill_cleaner,
+      'Dhanmondi 27, Dhaka',
+      current_date + 3,
+      '09:00',
+      '13:00',
+      1200,
+      'Cleaning supplies are available at home.',
+      'open'
+    ) on conflict (id) do nothing;
+  end if;
+
 end $$;

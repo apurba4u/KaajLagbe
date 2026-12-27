@@ -586,5 +586,26 @@
 
   "notificationsTitle": "নোটিফিকেশন",
   "notificationsEmpty": "এখনো কোনো নোটিফিকেশন নেই।",
-  "notificationsMarkAllRead": "সব পড়া হয়েছে"
+  "notificationsMarkAllRead": "সব পড়া হয়েছে",
+
+  "postJobTitle": "কাজ পোস্ট করুন",
+  "myJobsTitle": "আমার পোস্ট করা কাজ",
+  "jobTitleLabel": "কাজের শিরোনাম",
+  "jobDescriptionLabel": "বিবরণ",
+  "jobCategoryLabel": "প্রয়োজনীয় দক্ষতা",
+  "jobLocationLabel": "এলাকা / ঠিকানা",
+  "jobWorkDateLabel": "কাজের তারিখ",
+  "jobStartTimeLabel": "শুরুর সময়",
+  "jobEndTimeLabel": "শেষের সময়",
+  "jobBudgetLabel": "বাজেট (৳)",
+  "jobInstructionsLabel": "বিশেষ নির্দেশনা",
+  "jobSubmitCta": "কাজ প্রকাশ করুন",
+  "jobPostedSuccess": "কাজ সফলভাবে পোস্ট হয়েছে!",
+  "jobEmptyMyJobs": "আপনি এখনো কোনো কাজ পোস্ট করেননি।",
+  "jobApprovalRequired": "শুধুমাত্র যাচাইকৃত (অনুমোদিত) গ্রাহকরাই কাজ পোস্ট করতে পারবেন।",
+  "jobFieldRequired": "এই ঘরটি পূরণ করা আবশ্যিক।",
+  "jobStatusOpen": "খোলা",
+  "jobStatusBooked": "বুকড",
+  "jobStatusCancelled": "বাতিল",
+  "jobOpenJobsFeed": "আশেপাশের খোলা কাজ"
 }

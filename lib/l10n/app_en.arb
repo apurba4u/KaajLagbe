@@ -586,5 +586,26 @@
 
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No notifications yet.",
-  "notificationsMarkAllRead": "Mark all read"
+  "notificationsMarkAllRead": "Mark all read",
+
+  "postJobTitle": "Post a Job",
+  "myJobsTitle": "My Posted Jobs",
+  "jobTitleLabel": "Job Title",
+  "jobDescriptionLabel": "Description",
+  "jobCategoryLabel": "Required Skill",
+  "jobLocationLabel": "Location / Area",
+  "jobWorkDateLabel": "Work Date",
+  "jobStartTimeLabel": "Start Time",
+  "jobEndTimeLabel": "End Time",
+  "jobBudgetLabel": "Budget (৳)",
+  "jobInstructionsLabel": "Special Instructions",
+  "jobSubmitCta": "Publish Job",
+  "jobPostedSuccess": "Job posted successfully!",
+  "jobEmptyMyJobs": "You haven't posted any jobs yet.",
+  "jobApprovalRequired": "Only verified (approved) customers can post jobs.",
+  "jobFieldRequired": "This field is required.",
+  "jobStatusOpen": "Open",
+  "jobStatusBooked": "Booked",
+  "jobStatusCancelled": "Cancelled",
+  "jobOpenJobsFeed": "Open Jobs Nearby"
 }

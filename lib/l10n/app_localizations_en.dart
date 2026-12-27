@@ -1545,4 +1545,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get postJobTitle => 'Post a Job';
+
+  @override
+  String get myJobsTitle => 'My Posted Jobs';
+
+  @override
+  String get jobTitleLabel => 'Job Title';
+
+  @override
+  String get jobDescriptionLabel => 'Description';
+
+  @override
+  String get jobCategoryLabel => 'Required Skill';
+
+  @override
+  String get jobLocationLabel => 'Location / Area';
+
+  @override
+  String get jobWorkDateLabel => 'Work Date';
+
+  @override
+  String get jobStartTimeLabel => 'Start Time';
+
+  @override
+  String get jobEndTimeLabel => 'End Time';
+
+  @override
+  String get jobBudgetLabel => 'Budget (৳)';
+
+  @override
+  String get jobInstructionsLabel => 'Special Instructions';
+
+  @override
+  String get jobSubmitCta => 'Publish Job';
+
+  @override
+  String get jobPostedSuccess => 'Job posted successfully!';
+
+  @override
+  String get jobEmptyMyJobs => 'You haven\'t posted any jobs yet.';
+
+  @override
+  String get jobApprovalRequired =>
+      'Only verified (approved) customers can post jobs.';
+
+  @override
+  String get jobFieldRequired => 'This field is required.';
+
+  @override
+  String get jobStatusOpen => 'Open';
+
+  @override
+  String get jobStatusBooked => 'Booked';
+
+  @override
+  String get jobStatusCancelled => 'Cancelled';
+
+  @override
+  String get jobOpenJobsFeed => 'Open Jobs Nearby';
 }

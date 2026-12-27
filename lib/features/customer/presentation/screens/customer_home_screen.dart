@@ -8,6 +8,8 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/screens/profile_settings_screen.dart';
+import '../../../job/presentation/screens/my_jobs_screen.dart';
+import '../../../job/presentation/screens/post_job_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_view_screen.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../preview/domain/preview_data.dart';
@@ -224,6 +226,58 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ],
                   ),
                 ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PostJobScreen(profile: activeUser),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                      label: Text(
+                        l10n.postJobTitle,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MyJobsScreen(profile: activeUser),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.work_outline_rounded, size: 18),
+                      label: Text(
+                        l10n.myJobsTitle,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 14),
@@ -839,6 +893,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           setState(() => _currentNavIndex = index);
           if (index == 1) {
             _navigateToSearch();
+          } else if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => MyJobsScreen(profile: activeUser),
+              ),
+            );
           } else if (index == 4) {
             Navigator.of(context).push(
               MaterialPageRoute(
