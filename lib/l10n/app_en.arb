@@ -615,5 +615,9 @@
   "checkOutSuccessMsg": "Checked out! Job marked completed.",
   "waitingForCheckIn": "Waiting for worker check-in",
   "liveSessionButton": "Identity check (QR/OTP)",
-  "qrPayloadLabel": "QR Check-In Payload"
+  "qrPayloadLabel": "QR Check-In Payload",
+  "rateThisWorker": "Rate this worker",
+  "votePositive": "Positive (+1)",
+  "voteNegative": "Negative (-0.5)",
+  "voteSubmittedSuccess": "Thank you! Your skill vote has been recorded."
 }

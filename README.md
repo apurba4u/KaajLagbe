@@ -208,6 +208,32 @@ insert into public.work_sessions (booking_id, labour_id, verified_by_method)
 values ((select id from public.bookings limit 1), '00000000-0000-0000-0000-000000000003', 'otp');
 -- Expected Result:
 -- ERROR: Unauthorized: Work sessions can only be created or updated via server-side RPCs.
+
+-- 21. Vote without a completed verified booking is rejected (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+select public.cast_skill_vote(
+  (select id from public.bookings where status <> 'completed' limit 1),
+  (select id from public.skills where name = 'Electrician' limit 1),
+  'positive'
+);
+-- Expected Result:
+-- ERROR: Booking not completed: You can only vote after the booking is completed.
+
+-- 22. Duplicate vote by same customer for same (labour, skill) is rejected (MUST FAIL)
+-- After Rahim votes once for Karim's Electrician skill on a completed booking:
+select public.cast_skill_vote(
+  (select id from public.bookings where status = 'completed' limit 1),
+  (select id from public.skills where name = 'Electrician' limit 1),
+  'positive'
+);
+-- Expected Result on 2nd call:
+-- ERROR: Duplicate vote: You have already rated this worker for this skill.
+
+-- 23. Server-side score recalculation & audit log check
+select score, badge_active from public.labour_skills
+where labour_id = '00000000-0000-0000-0000-000000000003';
+select action, target_type, metadata from public.audit_logs
+where action = 'skill_score_recalculated' order by created_at desc limit 5;
 ```
 
 ---

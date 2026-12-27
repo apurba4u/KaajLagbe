@@ -615,5 +615,9 @@
   "checkOutSuccessMsg": "চেক-আউট সম্পন্ন! কাজটি সম্পন্ন হয়েছে।",
   "waitingForCheckIn": "কর্মীর চেক-ইনের অপেক্ষায়",
   "liveSessionButton": "পরিচয় যাচাই (QR/OTP)",
-  "qrPayloadLabel": "QR চেক-ইন কোড"
+  "qrPayloadLabel": "QR চেক-ইন কোড",
+  "rateThisWorker": "কর্মীকে রেটিং দিন",
+  "votePositive": "ভালো (+১)",
+  "voteNegative": "খারাপ (-০.৫)",
+  "voteSubmittedSuccess": "ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।"
 }

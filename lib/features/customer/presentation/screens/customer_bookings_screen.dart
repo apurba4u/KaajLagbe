@@ -10,6 +10,7 @@ import '../../../booking/domain/booking.dart';
 import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../job/presentation/screens/on_site_checkin_timer_screen.dart';
+import '../../../labour/presentation/labour_providers.dart';
 
 /// Customer Bookings & Tracking screen faithfully following Stitch design `bb37894de08b43d09d4e6091244ea6a6`.
 class CustomerBookingsScreen extends ConsumerStatefulWidget {
@@ -31,6 +32,86 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
         backgroundColor: AppColors.onSurface,
       ),
     );
+  }
+
+  Future<void> _showVoteDialog(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required bool isBangla,
+    required Booking booking,
+  }) async {
+    final skillLabel = isBangla
+        ? (booking.skillNameBn ?? booking.skillName ?? '')
+        : (booking.skillName ?? '');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.rateThisWorker),
+        content: Text(
+          '${booking.labourName ?? l10n.verifiedWorkerBadge}${skillLabel.isNotEmpty ? ' • $skillLabel' : ''}',
+        ),
+        actions: [
+          OutlinedButton.icon(
+            key: const Key('vote_negative_btn'),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await _submitVote(context, l10n: l10n, booking: booking, vote: 'negative');
+            },
+            icon: const Icon(Icons.thumb_down_outlined, color: AppColors.error, size: 16),
+            label: Text(l10n.voteNegative),
+          ),
+          ElevatedButton.icon(
+            key: const Key('vote_positive_btn'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.secondary,
+              foregroundColor: AppColors.onSecondary,
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await _submitVote(context, l10n: l10n, booking: booking, vote: 'positive');
+            },
+            icon: const Icon(Icons.thumb_up_outlined, size: 16),
+            label: Text(l10n.votePositive),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submitVote(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required Booking booking,
+    required String vote,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(bookingRepositoryProvider).castSkillVote(
+            bookingId: booking.id,
+            skillId: booking.skillId!,
+            vote: vote,
+          );
+      ref.invalidate(labourSkillsStreamProvider(booking.labourId));
+      if (mounted) {
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.voteSubmittedSuccess),
+            backgroundColor: AppColors.secondary,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   void _openChatScreen() {
@@ -247,6 +328,25 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
                         ),
                         icon: const Icon(Icons.qr_code_2_rounded, size: 15),
                         label: Text(l10n.liveSessionButton),
+                      ),
+                    ],
+                    if (booking.status == 'completed' && booking.skillId != null) ...[
+                      const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        key: Key('rate_worker_btn_${booking.id}'),
+                        onPressed: () => _showVoteDialog(
+                          context,
+                          l10n: l10n,
+                          isBangla: isBangla,
+                          booking: booking,
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                          foregroundColor: AppColors.onSecondary,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        ),
+                        icon: const Icon(Icons.thumb_up_alt_outlined, size: 15),
+                        label: Text(l10n.rateThisWorker),
                       ),
                     ],
                     const Spacer(),

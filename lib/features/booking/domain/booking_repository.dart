@@ -37,4 +37,10 @@ abstract class BookingRepository {
   });
 
   Future<WorkSession> checkOut(String bookingId);
+
+  Future<Map<String, dynamic>> castSkillVote({
+    required String bookingId,
+    required String skillId,
+    required String vote,
+  });
 }

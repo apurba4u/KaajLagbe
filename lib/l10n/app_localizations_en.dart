@@ -1630,4 +1630,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrPayloadLabel => 'QR Check-In Payload';
+
+  @override
+  String get rateThisWorker => 'Rate this worker';
+
+  @override
+  String get votePositive => 'Positive (+1)';
+
+  @override
+  String get voteNegative => 'Negative (-0.5)';
+
+  @override
+  String get voteSubmittedSuccess =>
+      'Thank you! Your skill vote has been recorded.';
 }

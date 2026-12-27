@@ -146,4 +146,18 @@ class SupabaseBookingRepository implements BookingRepository {
     });
     return WorkSession.fromJson(Map<String, dynamic>.from(res as Map));
   }
+
+  @override
+  Future<Map<String, dynamic>> castSkillVote({
+    required String bookingId,
+    required String skillId,
+    required String vote,
+  }) async {
+    final res = await _supabase.rpc('cast_skill_vote', params: {
+      'p_booking_id': bookingId,
+      'p_skill_id': skillId,
+      'p_vote': vote,
+    });
+    return Map<String, dynamic>.from(res as Map);
+  }
 }

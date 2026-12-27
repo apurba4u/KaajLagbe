@@ -266,4 +266,56 @@ class PreviewBookingRepository implements BookingRepository {
     }
     return completed;
   }
+
+  final Set<String> _votedKeys = {};
+  final Map<String, ({int pos, int neg})> _voteCounts = {};
+
+  @override
+  Future<Map<String, dynamic>> castSkillVote({
+    required String bookingId,
+    required String skillId,
+    required String vote,
+  }) async {
+    if (vote != 'positive' && vote != 'negative') {
+      throw Exception('Invalid vote: Must be positive or negative.');
+    }
+    final booking = _bookings.cast<Booking?>().firstWhere(
+          (b) => b?.id == bookingId,
+          orElse: () => null,
+        );
+    if (booking == null) throw Exception('Booking not found.');
+    if (booking.status != 'completed') {
+      throw Exception('Booking not completed: You can only vote after completion.');
+    }
+    final session = _sessions[bookingId];
+    if (session == null || session.status != 'completed') {
+      throw Exception('Unverified work session: Completed work session required to vote.');
+    }
+
+    final voteKey = '${booking.customerId}:${booking.labourId}:$skillId';
+    if (_votedKeys.contains(voteKey)) {
+      throw Exception('Duplicate vote: You have already rated this worker for this skill.');
+    }
+
+    _votedKeys.add(voteKey);
+    final skillKey = '${booking.labourId}:$skillId';
+    final current = _voteCounts[skillKey] ?? (pos: 0, neg: 0);
+    final next = vote == 'positive'
+        ? (pos: current.pos + 1, neg: current.neg)
+        : (pos: current.pos, neg: current.neg + 1);
+    _voteCounts[skillKey] = next;
+
+    final score = BusinessRuleValidators.calculateSkillScore(
+      positiveVotes: next.pos,
+      negativeVotes: next.neg,
+    );
+    final badgeActive = BusinessRuleValidators.isBadgeActive(score);
+
+    return {
+      'ok': true,
+      'vote': vote,
+      'score': score,
+      'badge_active': badgeActive,
+    };
+  }
 }

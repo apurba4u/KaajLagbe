@@ -1635,4 +1635,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get qrPayloadLabel => 'QR চেক-ইন কোড';
+
+  @override
+  String get rateThisWorker => 'কর্মীকে রেটিং দিন';
+
+  @override
+  String get votePositive => 'ভালো (+১)';
+
+  @override
+  String get voteNegative => 'খারাপ (-০.৫)';
+
+  @override
+  String get voteSubmittedSuccess =>
+      'ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।';
 }

@@ -3151,6 +3151,30 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'QR চেক-ইন কোড'**
   String get qrPayloadLabel;
+
+  /// No description provided for @rateThisWorker.
+  ///
+  /// In bn, this message translates to:
+  /// **'কর্মীকে রেটিং দিন'**
+  String get rateThisWorker;
+
+  /// No description provided for @votePositive.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভালো (+১)'**
+  String get votePositive;
+
+  /// No description provided for @voteNegative.
+  ///
+  /// In bn, this message translates to:
+  /// **'খারাপ (-০.৫)'**
+  String get voteNegative;
+
+  /// No description provided for @voteSubmittedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।'**
+  String get voteSubmittedSuccess;
 }
 
 class _AppLocalizationsDelegate
