@@ -220,7 +220,7 @@ begin
     expected_wage = 600,
     availability = 'Sat-Thu 09:00-18:00';
 
-  -- Labour Skills for Karim Mia (Scores & Badges)
+  -- Labour Skills for Karim Mia (Scores & Badges; baseline_score preserves demo history across recalculations)
   delete from public.labour_skills where labour_id = v_labour1_id;
   if v_skill_electrician is not null then
     insert into public.labour_skills (labour_id, skill_id, score, badge_active)

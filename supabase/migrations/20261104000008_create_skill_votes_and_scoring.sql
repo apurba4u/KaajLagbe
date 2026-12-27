@@ -9,6 +9,18 @@
 --   non-voided rows in public.skill_votes.
 -- ==============================================================================
 
+alter table public.labour_skills
+  add column if not exists baseline_score numeric not null default 0;
+
+-- Preserve Karim Mia's historical demo baseline scores (245.5 / 212.0 / 146.5) across recalculations
+update public.labour_skills ls
+set baseline_score = ls.score
+from public.users u
+where ls.labour_id = u.id
+  and u.id = '00000000-0000-0000-0000-000000000003'::uuid
+  and ls.baseline_score = 0
+  and ls.score > 0;
+
 -- 1. Skill Votes Table
 create table if not exists public.skill_votes (
   id uuid primary key default gen_random_uuid(),
@@ -87,6 +99,7 @@ declare
   v_new_badge boolean;
   v_old_score numeric := 0;
   v_old_badge boolean := false;
+  v_baseline_score numeric := 0;
   v_exists boolean := false;
 begin
   select
@@ -98,13 +111,13 @@ begin
     and skill_id = p_skill_id
     and voided = false;
 
-  v_new_score := greatest(0::numeric, v_pos::numeric - (0.5 * v_neg::numeric));
-  v_new_badge := (v_new_score >= 200);
-
-  select true, score, badge_active
-  into v_exists, v_old_score, v_old_badge
+  select true, score, badge_active, coalesce(baseline_score, 0)
+  into v_exists, v_old_score, v_old_badge, v_baseline_score
   from public.labour_skills
   where labour_id = p_labour_id and skill_id = p_skill_id;
+
+  v_new_score := greatest(0::numeric, coalesce(v_baseline_score, 0) + v_pos::numeric - (0.5 * v_neg::numeric));
+  v_new_badge := (v_new_score >= 200);
 
   perform set_config('app.skill_vote_rpc', 'true', true);
 
