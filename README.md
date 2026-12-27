@@ -104,6 +104,31 @@ update public.labour_skills set score = 999, badge_active = true where labour_id
 -- 8. Verify identity-documents storage bucket is private
 select id, public from storage.buckets where id = 'identity-documents';
 -- Expected Result: public = false
+
+-- 9. Unapproved user cannot post a job (MUST FAIL RLS)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005'; -- Nasir (pending_verification)
+insert into public.jobs (customer_id, title, skill_id, location, work_date, start_time, end_time, budget)
+values (
+  '00000000-0000-0000-0000-000000000005',
+  'Unauthorized Job',
+  (select id from public.skills limit 1),
+  'Mirpur',
+  current_date + 1,
+  '10:00',
+  '12:00',
+  500
+);
+-- Expected Result:
+-- ERROR: new row violates row-level security policy for table "jobs"
+
+-- 10. search_labours excludes unapproved labours (Nasir must NOT appear)
+select labour_id, full_name from public.search_labours();
+-- Expected Result: Only Karim Mia and Jamal Hossain (no Nasir Ali)
+
+-- 11. Third-party cannot read chat_messages between Rahim and Karim (MUST RETURN 0 ROWS)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002'; -- Sadia (3rd party)
+select * from public.chat_messages;
+-- Expected Result: 0 rows returned for messages between Rahim and Karim
 ```
 
 ---
