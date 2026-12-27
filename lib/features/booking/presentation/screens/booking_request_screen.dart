@@ -5,15 +5,23 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/auth_providers.dart';
+import '../booking_providers.dart';
 
 /// Instant Booking & Overlap Check screen faithfully following Stitch design `b8ad026972874ee1906adde386ddc417`.
 class BookingRequestScreen extends ConsumerStatefulWidget {
+  final String? labourId;
+  final String? skillId;
+  final String? jobId;
   final String? workerName;
   final String? serviceCategory;
   final int? hourlyRate;
 
   const BookingRequestScreen({
     super.key,
+    this.labourId,
+    this.skillId,
+    this.jobId,
     this.workerName,
     this.serviceCategory,
     this.hourlyRate,
@@ -29,6 +37,72 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   int _selectedDurationIndex = 1; // 2 hours default
   bool _includeTeaBreak = true;
   bool _termsAccepted = true;
+  bool _isSubmitting = false;
+
+  String _formatHour(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+
+  Future<void> _submitBooking(BuildContext context, int grandTotal) async {
+    if (widget.labourId == null) {
+      _showPreviewOnlySnackBar(context);
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    try {
+      final workDate = DateTime.now().add(Duration(days: _selectedDateIndex));
+      final startHour = 13 + _selectedTimeSlotIndex; // 13:00 .. 16:00
+      final durationHours = _selectedDurationIndex + 1; // 1 .. 4
+      final endHour = startHour + durationHours;
+
+      String? restStart;
+      String? restEnd;
+      if (_includeTeaBreak && durationHours >= 2) {
+        restStart = '${(startHour + 1).toString().padLeft(2, '0')}:00';
+        restEnd = '${(startHour + 1).toString().padLeft(2, '0')}:15';
+      }
+
+      await ref.read(bookingRepositoryProvider).createBooking(
+            labourId: widget.labourId!,
+            workDate: workDate,
+            startTime: _formatHour(startHour),
+            endTime: _formatHour(endHour),
+            wage: grandTotal.toDouble(),
+            skillId: widget.skillId,
+            jobId: widget.jobId,
+            restStart: restStart,
+            restEnd: restEnd,
+          );
+
+      final activeUser = ref.read(currentUserProfileProvider).valueOrNull;
+      if (activeUser != null) {
+        ref.invalidate(customerBookingsProvider(activeUser.id));
+      }
+
+      if (mounted) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Booking request sent! Waiting for labour confirmation.'),
+            backgroundColor: AppColors.secondary,
+          ),
+        );
+        navigator.pop(true);
+      }
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
 
   void _showPreviewOnlySnackBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -1188,7 +1262,9 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
             Expanded(
               child: ElevatedButton(
                 key: const Key('confirm_booking_btn'),
-                onPressed: () => _showPreviewOnlySnackBar(context),
+                onPressed: _isSubmitting || !_termsAccepted
+                    ? null
+                    : () => _submitBooking(context, grandTotal),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,

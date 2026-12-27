@@ -31,8 +31,8 @@ void main() {
       // Incoming job alert
       expect(find.text('নতুন কাজের অনুরোধ!'), findsOneWidget);
       expect(find.text('সিলিং ফ্যান ও শর্ট সার্কিট মেরামত'), findsOneWidget);
-      expect(find.text('গ্রহণ করুন'), findsOneWidget);
-      expect(find.text('প্রত্যাখ্যান'), findsOneWidget);
+      expect(find.text('গ্রহণ করুন'), findsWidgets);
+      expect(find.text('প্রত্যাখ্যান'), findsWidgets);
 
       // Quick Stats
       expect(find.text('আজকের আয়'), findsOneWidget);
@@ -61,10 +61,10 @@ void main() {
 
       expect(find.text('অফলাইন'), findsWidgets);
 
-      // Tap accept job button
+      // Tap accept job button on the incoming job alert
       final acceptBtn = find.text('গ্রহণ করুন');
-      expect(acceptBtn, findsOneWidget);
-      await tester.tap(acceptBtn);
+      expect(acceptBtn, findsWidgets);
+      await tester.tap(acceptBtn.first);
       await tester.pumpAndSettle();
 
       expect(find.text('কাজটি গ্রহণ করা হয়েছে!'), findsOneWidget);

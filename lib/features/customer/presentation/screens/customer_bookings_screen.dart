@@ -5,6 +5,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/auth_providers.dart';
+import '../../../booking/domain/booking.dart';
+import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 
 /// Customer Bookings & Tracking screen faithfully following Stitch design `bb37894de08b43d09d4e6091244ea6a6`.
@@ -41,6 +44,10 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isBangla = Localizations.localeOf(context).languageCode == 'bn';
+    final activeUser = ref.watch(currentUserProfileProvider).valueOrNull;
+    final liveBookingsAsync = activeUser != null
+        ? ref.watch(customerBookingsProvider(activeUser.id))
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -98,6 +105,25 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (liveBookingsAsync != null)
+                    liveBookingsAsync.when(
+                      data: (bookings) {
+                        if (bookings.isEmpty) return const SizedBox.shrink();
+                        return _buildLiveBookingsSection(
+                          context: context,
+                          bookings: bookings,
+                          customerId: activeUser!.id,
+                          isBangla: isBangla,
+                          l10n: l10n,
+                        );
+                      },
+                      loading: () => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (_, _) => const SizedBox.shrink(),
+                    ),
+
                   // Primary Active / In Progress Card
                   _buildInProgressCard(isBangla: isBangla, l10n: l10n),
 
@@ -116,6 +142,111 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildLiveBookingsSection({
+    required BuildContext context,
+    required List<Booking> bookings,
+    required String customerId,
+    required bool isBangla,
+    required AppLocalizations l10n,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final booking in bookings) ...[
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: booking.status == 'confirmed'
+                    ? AppColors.secondary.withValues(alpha: 0.4)
+                    : AppColors.outline.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        booking.labourName ?? l10n.verifiedWorkerBadge,
+                        style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: booking.status == 'confirmed'
+                            ? AppColors.secondaryContainer
+                            : AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        booking.status.toUpperCase(),
+                        style: AppTextStyles.labelSmall.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: booking.status == 'confirmed'
+                              ? AppColors.secondary
+                              : AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${booking.workDate.toIso8601String().split('T').first} • ${booking.startTime}-${booking.endTime} • ${NumberFormatter.formatCurrency(booking.wage, languageCode: isBangla ? 'bn' : 'en')}',
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    if (booking.status == 'pending' || booking.status == 'confirmed')
+                      OutlinedButton(
+                        onPressed: () async {
+                          await ref.read(bookingRepositoryProvider).cancelBooking(booking.id);
+                          ref.invalidate(customerBookingsProvider(customerId));
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          side: const BorderSide(color: AppColors.error),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        ),
+                        child: Text(l10n.cancel),
+                      ),
+                    const Spacer(),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ChatAgreementScreen(
+                              jobId: booking.jobId,
+                              receiverId: booking.labourId,
+                              currentUserId: customerId,
+                              workerName: booking.labourName,
+                              totalAmount: booking.wage.toInt(),
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 15),
+                      label: Text(l10n.directChatTitle),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 

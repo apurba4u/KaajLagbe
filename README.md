@@ -141,6 +141,36 @@ values (
 );
 -- Expected Result:
 -- ERROR: new row violates row-level security policy for table "chat_messages"
+
+-- 13. Mismatched work-hour interval is rejected by create_booking (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+select public.create_booking(
+  '00000000-0000-0000-0000-000000000003', -- Karim (available 09:00-18:00)
+  current_date + 2,
+  '19:00'::time,
+  '21:00'::time,
+  1200
+);
+-- Expected Result:
+-- ERROR: Work-hour mismatch: Requested interval (19:00:00 - 21:00:00) falls outside labour availability (09:00:00 - 18:00:00).
+
+-- 14. Unapproved labour cannot accept booking (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005'; -- Nasir (pending_verification)
+select public.accept_booking((select id from public.bookings where status = 'pending' limit 1));
+-- Expected Result:
+-- ERROR: Unauthorized: Only the assigned labour can accept this booking. (or Only approved labours can accept bookings.)
+
+-- 15. Client cannot set booking status directly (MUST FAIL RLS / trigger)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+update public.bookings set status = 'confirmed';
+-- Expected Result:
+-- 0 rows updated (blocked by RLS) or ERROR: Unauthorized: Booking status can only be changed via server-side RPCs.
+
+-- 16. Status changes are logged in booking_status_history
+select booking_id, old_status, new_status, changed_by, created_at
+from public.booking_status_history
+order by created_at desc limit 5;
+-- Expected Result: Rows showing pending -> confirmed / cancelled transitions
 ```
 
 ---

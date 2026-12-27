@@ -8,6 +8,7 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/screens/profile_settings_screen.dart';
+import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../customer/presentation/screens/worker_search_screen.dart';
 import '../../../job/presentation/job_providers.dart';
@@ -554,6 +555,116 @@ class _LabourHomeScreenState extends ConsumerState<LabourHomeScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
+
+              // 2.5 Live Pending Booking Requests (for signed-in labour)
+              if (widget.profile != null)
+                ref.watch(labourBookingsProvider(widget.profile!.id)).when(
+                      data: (bookings) {
+                        final pending = bookings.where((b) => b.status == 'pending').toList();
+                        if (pending.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final booking in pending)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: AppColors.primary.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            booking.customerName ?? l10n.newJobRequestAlert,
+                                            style: AppTextStyles.titleMedium
+                                                .copyWith(fontWeight: FontWeight.bold),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        Text(
+                                          NumberFormatter.formatCurrency(
+                                            booking.wage,
+                                            languageCode: isBangla ? 'bn' : 'en',
+                                          ),
+                                          style: AppTextStyles.titleMedium.copyWith(
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${booking.workDate.toIso8601String().split('T').first} • ${booking.startTime}-${booking.endTime}',
+                                      style: AppTextStyles.bodySmall
+                                          .copyWith(color: AppColors.textMuted),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: OutlinedButton(
+                                            onPressed: () async {
+                                              await ref
+                                                  .read(bookingRepositoryProvider)
+                                                  .rejectBooking(booking.id);
+                                              ref.invalidate(
+                                                  labourBookingsProvider(widget.profile!.id));
+                                            },
+                                            child: Text(l10n.declineAction),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: AppColors.primary,
+                                              foregroundColor: AppColors.onPrimary,
+                                            ),
+                                            onPressed: () async {
+                                              final messenger = ScaffoldMessenger.of(context);
+                                              try {
+                                                await ref
+                                                    .read(bookingRepositoryProvider)
+                                                    .acceptBooking(booking.id);
+                                                ref.invalidate(
+                                                    labourBookingsProvider(widget.profile!.id));
+                                              } catch (e) {
+                                                if (context.mounted) {
+                                                  messenger.showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(e
+                                                          .toString()
+                                                          .replaceFirst('Exception: ', '')),
+                                                      backgroundColor: AppColors.error,
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            },
+                                            child: Text(l10n.acceptAction),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, _) => const SizedBox.shrink(),
+                    ),
 
               // 3. Quick Stats Bento Grid (3 cards)
               Row(

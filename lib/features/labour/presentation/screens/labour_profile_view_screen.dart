@@ -7,6 +7,7 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/auth_providers.dart';
+import '../../../booking/presentation/screens/booking_request_screen.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../job/presentation/job_providers.dart';
 import '../../domain/labour_profile.dart';
@@ -148,6 +149,19 @@ class LabourProfileViewScreen extends ConsumerWidget {
         formattedRate: formattedRate,
         isOwnProfile: isOwnProfile,
         l10n: l10n,
+        onBook: isOwnProfile
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BookingRequestScreen(
+                      labourId: workerId,
+                      workerName: workerName,
+                      hourlyRate: rate.toInt(),
+                    ),
+                  ),
+                );
+              },
         onChat: isOwnProfile
             ? null
             : () {
@@ -970,6 +984,7 @@ class LabourProfileViewScreen extends ConsumerWidget {
     required bool isOwnProfile,
     required AppLocalizations l10n,
     VoidCallback? onChat,
+    VoidCallback? onBook,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1072,14 +1087,7 @@ class LabourProfileViewScreen extends ConsumerWidget {
             const SizedBox(width: 8),
             ElevatedButton.icon(
               key: const Key('book_labour_cta_button'),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.bookingComingSoon),
-                    backgroundColor: AppColors.secondary,
-                  ),
-                );
-              },
+              onPressed: onBook,
               icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
               label: Text(l10n.bookLabourButton),
               style: ElevatedButton.styleFrom(

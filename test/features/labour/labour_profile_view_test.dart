@@ -5,6 +5,7 @@ import 'package:kaajlagbe/core/constants/app_constants.dart';
 import 'package:kaajlagbe/features/auth/domain/auth_repository.dart';
 import 'package:kaajlagbe/features/auth/domain/user_profile.dart';
 import 'package:kaajlagbe/features/auth/presentation/auth_providers.dart';
+import 'package:kaajlagbe/features/booking/presentation/screens/booking_request_screen.dart';
 import 'package:kaajlagbe/features/chat/presentation/screens/chat_agreement_screen.dart';
 import 'package:kaajlagbe/features/labour/domain/labour_profile.dart';
 import 'package:kaajlagbe/features/labour/domain/labour_repository.dart';
@@ -188,7 +189,8 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
-    testWidgets('Customer sees "Book Worker" CTA and tapping triggers snackbar', (tester) async {
+    testWidgets('Customer sees "Book Worker" CTA and tapping opens BookingRequestScreen',
+        (tester) async {
       await tester.pumpWidget(createTestWidget(currentUser: rahimUserProfile, locale: const Locale('bn')));
       await tester.pumpAndSettle();
 
@@ -197,11 +199,11 @@ void main() {
       expect(bookBtnFinder, findsOneWidget);
       expect(find.byKey(const Key('edit_profile_cta_button')), findsNothing);
 
-      // Tapping Book Worker shows Phase 5 info snackbar
+      // Tapping Book Worker opens BookingRequestScreen
       await tester.tap(bookBtnFinder);
       await tester.pumpAndSettle();
 
-      expect(find.text('বুকিং প্রক্রিয়া ফেজ ৫-এ চালু হবে'), findsOneWidget);
+      expect(find.byType(BookingRequestScreen), findsOneWidget);
     });
 
     testWidgets('Worker viewing own profile sees "Edit Profile" CTA and can navigate', (tester) async {
