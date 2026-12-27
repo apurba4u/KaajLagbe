@@ -2827,6 +2827,144 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অভিযোগ গৃহীত হয়েছে। কাজলাগবে মধ্যস্থতাকারী দল ২ ঘণ্টার মধ্যে পর্যালোচনা করবে।'**
   String get disputeSubmittedMessage;
+
+  /// No description provided for @adminPortalTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজলাগবে অ্যাডমিন পোর্টাল'**
+  String get adminPortalTitle;
+
+  /// No description provided for @adminAccessDeniedTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রবেশাধিকার নেই'**
+  String get adminAccessDeniedTitle;
+
+  /// No description provided for @adminAccessDeniedBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই পোর্টালটি শুধুমাত্র অ্যাডমিনদের জন্য সংরক্ষিত। আপনাকে সাইন আউট করা হয়েছে।'**
+  String get adminAccessDeniedBody;
+
+  /// No description provided for @adminBackToLogin.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইনে ফিরে যান'**
+  String get adminBackToLogin;
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিন ওভারভিউ'**
+  String get adminOverview;
+
+  /// No description provided for @adminVerificationDesk.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিচয়পত্র যাচাই ডেস্ক'**
+  String get adminVerificationDesk;
+
+  /// No description provided for @adminSignOut.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাইন আউট'**
+  String get adminSignOut;
+
+  /// No description provided for @adminTotalUsers.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট ব্যবহারকারী'**
+  String get adminTotalUsers;
+
+  /// No description provided for @adminTotalLabours.
+  ///
+  /// In bn, this message translates to:
+  /// **'শ্রমিক'**
+  String get adminTotalLabours;
+
+  /// No description provided for @adminTotalCustomers.
+  ///
+  /// In bn, this message translates to:
+  /// **'গ্রাহক'**
+  String get adminTotalCustomers;
+
+  /// No description provided for @adminPendingVerifications.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ যাচাই'**
+  String get adminPendingVerifications;
+
+  /// No description provided for @adminNoPendingVerifications.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো অপেক্ষমাণ পরিচয়পত্র যাচাই নেই।'**
+  String get adminNoPendingVerifications;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন'**
+  String get adminApprove;
+
+  /// No description provided for @adminReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get adminReject;
+
+  /// No description provided for @adminRejectTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই বাতিল করুন'**
+  String get adminRejectTitle;
+
+  /// No description provided for @adminRejectReasonHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের কারণ লিখুন (আবশ্যিক)...'**
+  String get adminRejectReasonHint;
+
+  /// No description provided for @adminRejectReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের কারণ অবশ্যই লিখতে হবে।'**
+  String get adminRejectReasonRequired;
+
+  /// No description provided for @adminConfirmReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল নিশ্চিত করুন'**
+  String get adminConfirmReject;
+
+  /// No description provided for @adminFileNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্টোরেজে ফাইল পাওয়া যায়নি'**
+  String get adminFileNotFound;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফ্রেশ'**
+  String get adminRefresh;
+
+  /// No description provided for @adminApprovedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিচয়পত্র অনুমোদিত হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।'**
+  String get adminApprovedSuccess;
+
+  /// No description provided for @adminRejectedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিচয়পত্র বাতিল হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।'**
+  String get adminRejectedSuccess;
+
+  /// No description provided for @adminCancel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get adminCancel;
 }
 
 class _AppLocalizationsDelegate

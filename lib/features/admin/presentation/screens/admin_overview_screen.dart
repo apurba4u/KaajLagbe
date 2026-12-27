@@ -1,53 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/presentation/widgets/language_toggle_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/number_formatter.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../admin_providers.dart';
 import 'admin_verification_desk_screen.dart';
 
-/// Admin Operations Dashboard & Overview screen
-class AdminOverviewScreen extends StatelessWidget {
-  const AdminOverviewScreen({super.key});
+/// Admin Operations Dashboard & Overview screen wired to real Supabase data
+/// (and [PreviewAdminRepository] in Design Preview Mode).
+class AdminOverviewScreen extends ConsumerWidget {
+  final bool showAppBar;
+  final VoidCallback? onOpenVerificationDesk;
+
+  const AdminOverviewScreen({
+    super.key,
+    this.showAppBar = true,
+    this.onOpenVerificationDesk,
+  });
+
+  String _formatCount(int count, String lang) {
+    return lang == 'bn' ? NumberFormatter.toBengaliDigits(count) : count.toString();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final isBangla = Localizations.localeOf(context).languageCode == 'bn';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final lang = Localizations.localeOf(context).languageCode;
+    final isBangla = lang == 'bn';
+    final statsAsync = ref.watch(adminOverviewStatsProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0.5,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.primaryContainer.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.admin_panel_settings_rounded,
-                  color: AppColors.primary, size: 20),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              isBangla ? 'অ্যাডমিন ওভারভিউ' : 'Admin Overview',
-              style: AppTextStyles.headlineSmall.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.onSurface,
-              ),
-            ),
-          ],
-        ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12.0),
-            child: Center(child: LanguageTogglePill()),
-          ),
-        ],
-      ),
-      body: SafeArea(
+    final bodyContent = SafeArea(
+      child: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(adminOverviewStatsProvider);
+          await ref.read(adminOverviewStatsProvider.future);
+        },
         child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,145 +82,268 @@ class AdminOverviewScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    IconButton(
+                      tooltip: l10n.adminRefresh,
+                      onPressed: () => ref.invalidate(adminOverviewStatsProvider),
+                      icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+                    ),
                   ],
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              // KPI Bento Grid
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildKpiCard(
-                      icon: Icons.people_outline_rounded,
-                      iconColor: AppColors.primary,
-                      title: isBangla ? '৬' : '6',
-                      label: isBangla ? 'মোট ডেমো ইউজার' : 'Total Users',
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildKpiCard(
-                      icon: Icons.verified_user_rounded,
-                      iconColor: AppColors.secondary,
-                      title: isBangla ? '২' : '2',
-                      label: isBangla ? 'অনুমোদিত শ্রমিক' : 'Verified Labour',
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildKpiCard(
-                      icon: Icons.pending_actions_rounded,
-                      iconColor: AppColors.tertiary,
-                      title: isBangla ? '১' : '1',
-                      label: isBangla ? 'অপেক্ষমাণ এনআইডি' : 'Pending NID',
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // Quick Actions
-              Text(
-                isBangla ? 'অ্যাডমিন অ্যাকশন' : 'Admin Actions',
-                style: AppTextStyles.labelLarge.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AdminVerificationDeskScreen(),
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
+              statsAsync.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (err, _) => Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.outline),
+                    color: AppColors.error.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.assignment_ind_rounded,
-                            color: AppColors.primary, size: 22),
+                      Text(
+                        err.toString(),
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isBangla
-                                  ? 'আইডেন্টিটি ভেরিফিকেশন ডেস্ক'
-                                  : 'Identity Verification Desk',
-                              style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isBangla
-                                  ? 'অপেক্ষমাণ এনআইডি ও পাসপোর্ট নথি পর্যালোচনা করুন'
-                                  : 'Review pending NID and Passport documents',
-                              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => ref.invalidate(adminOverviewStatsProvider),
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: Text(l10n.adminRefresh),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded,
-                          size: 16, color: AppColors.textMuted),
                     ],
                   ),
                 ),
-              ),
+                data: (stats) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // KPI Bento Grid (2x2 on narrow or 4-col on wide via Wrap/LayoutBuilder)
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 560;
+                        final cards = [
+                          _buildKpiCard(
+                            icon: Icons.pending_actions_rounded,
+                            iconColor: AppColors.tertiary,
+                            title: _formatCount(stats.pendingVerifications, lang),
+                            label: l10n.adminPendingVerifications,
+                          ),
+                          _buildKpiCard(
+                            icon: Icons.people_outline_rounded,
+                            iconColor: AppColors.primary,
+                            title: _formatCount(stats.totalUsers, lang),
+                            label: l10n.adminTotalUsers,
+                          ),
+                          _buildKpiCard(
+                            icon: Icons.handyman_rounded,
+                            iconColor: AppColors.secondary,
+                            title: _formatCount(stats.totalLabours, lang),
+                            label: l10n.adminTotalLabours,
+                          ),
+                          _buildKpiCard(
+                            icon: Icons.person_outline_rounded,
+                            iconColor: AppColors.primary,
+                            title: _formatCount(stats.totalCustomers, lang),
+                            label: l10n.adminTotalCustomers,
+                          ),
+                        ];
 
-              const SizedBox(height: 20),
+                        if (isWide) {
+                          return Row(
+                            children: [
+                              for (int i = 0; i < cards.length; i++) ...[
+                                Expanded(child: cards[i]),
+                                if (i < cards.length - 1) const SizedBox(width: 10),
+                              ],
+                            ],
+                          );
+                        }
 
-              // Recent Security & Audits
-              Text(
-                isBangla ? 'সাম্প্রতিক ভেরিফিকেশন রেকর্ড' : 'Recent Verifications',
-                style: AppTextStyles.labelLarge.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: cards[0]),
+                                const SizedBox(width: 10),
+                                Expanded(child: cards[1]),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(child: cards[2]),
+                                const SizedBox(width: 10),
+                                Expanded(child: cards[3]),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
 
-              _buildAuditTile(
-                name: 'Nasir Ali',
-                role: 'Labour',
-                docType: 'NID-19958291024',
-                status: isBangla ? 'অপেক্ষমাণ' : 'Pending Review',
-                statusColor: AppColors.tertiary,
-              ),
-              const SizedBox(height: 8),
-              _buildAuditTile(
-                name: 'Karim Mia',
-                role: 'Labour',
-                docType: 'NID-19924820194',
-                status: isBangla ? 'অনুমোদিত' : 'Approved',
-                statusColor: AppColors.secondary,
-              ),
-              const SizedBox(height: 8),
-              _buildAuditTile(
-                name: 'Rahim Uddin',
-                role: 'Customer',
-                docType: 'NID-19881029381',
-                status: isBangla ? 'অনুমোদিত' : 'Approved',
-                statusColor: AppColors.secondary,
+                    const SizedBox(height: 20),
+
+                    // Quick Actions
+                    Text(
+                      isBangla ? 'অ্যাডমিন অ্যাকশন' : 'Admin Actions',
+                      style: AppTextStyles.labelLarge.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+
+                    InkWell(
+                      onTap: onOpenVerificationDesk ??
+                          () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const AdminVerificationDeskScreen(),
+                              ),
+                            );
+                          },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.outline),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.assignment_ind_rounded,
+                                  color: AppColors.primary, size: 22),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.adminVerificationDesk,
+                                    style: AppTextStyles.labelMedium
+                                        .copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    isBangla
+                                        ? 'অপেক্ষমাণ এনআইডি ও পাসপোর্ট নথি পর্যালোচনা করুন'
+                                        : 'Review pending NID and Passport documents',
+                                    style: AppTextStyles.bodySmall
+                                        .copyWith(color: AppColors.textMuted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_ios_rounded,
+                                size: 16, color: AppColors.textMuted),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Recent Verifications
+                    Text(
+                      isBangla ? 'সাম্প্রতিক ভেরিফিকেশন রেকর্ড' : 'Recent Verifications',
+                      style: AppTextStyles.labelLarge.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+
+                    if (stats.recentVerifications.isEmpty)
+                      Text(
+                        l10n.adminNoPendingVerifications,
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                      )
+                    else
+                      ...stats.recentVerifications.map((item) {
+                        final status = item.verification.status;
+                        Color statusColor = AppColors.tertiary;
+                        String statusLabel = isBangla ? 'অপেক্ষমাণ' : 'Pending Review';
+                        if (status == 'approved') {
+                          statusColor = AppColors.secondary;
+                          statusLabel = isBangla ? 'অনুমোদিত' : 'Approved';
+                        } else if (status == 'rejected') {
+                          statusColor = AppColors.error;
+                          statusLabel = isBangla ? 'প্রত্যাখ্যাত' : 'Rejected';
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: _buildAuditTile(
+                            name: item.userName,
+                            role: item.userRole,
+                            docType:
+                                '${item.verification.documentType.toUpperCase()}-${item.verification.documentNumber}',
+                            status: statusLabel,
+                            statusColor: statusColor,
+                          ),
+                        );
+                      }),
+                  ],
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+
+    if (!showAppBar) {
+      return ColoredBox(color: AppColors.background, child: bodyContent);
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0.5,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.primaryContainer.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.admin_panel_settings_rounded,
+                  color: AppColors.primary, size: 20),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                l10n.adminOverview,
+                style: AppTextStyles.headlineSmall.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.onSurface,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12.0),
+            child: Center(child: LanguageTogglePill()),
+          ),
+        ],
+      ),
+      body: bodyContent,
     );
   }
 
@@ -259,12 +374,9 @@ class AdminOverviewScreen extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: AppColors.textMuted,
-              fontSize: 10,
-            ),
+            style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted, fontSize: 10),
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ],
@@ -280,31 +392,32 @@ class AdminOverviewScreen extends StatelessWidget {
     required Color statusColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.outline),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.badge_rounded, size: 20, color: AppColors.textMuted),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold)),
-                  Text('$role • $docType',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted, fontSize: 11)),
-                ],
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$name ($role)',
+                  style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  docType,
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted, fontSize: 11),
+                ),
+              ],
+            ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
@@ -314,7 +427,6 @@ class AdminOverviewScreen extends StatelessWidget {
               style: AppTextStyles.labelSmall.copyWith(
                 color: statusColor,
                 fontWeight: FontWeight.bold,
-                fontSize: 10,
               ),
             ),
           ),
@@ -323,4 +435,3 @@ class AdminOverviewScreen extends StatelessWidget {
     );
   }
 }
-

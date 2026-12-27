@@ -1465,4 +1465,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get disputeSubmittedMessage =>
       'Complaint received. Admin mediation team will review within 2 hours.';
+
+  @override
+  String get adminPortalTitle => 'KaajLagbe Admin Portal';
+
+  @override
+  String get adminAccessDeniedTitle => 'Access Denied';
+
+  @override
+  String get adminAccessDeniedBody =>
+      'This portal is restricted to administrators only. You have been signed out.';
+
+  @override
+  String get adminBackToLogin => 'Back to Login';
+
+  @override
+  String get adminOverview => 'Admin Overview';
+
+  @override
+  String get adminVerificationDesk => 'Identity Verification Desk';
+
+  @override
+  String get adminSignOut => 'Sign Out';
+
+  @override
+  String get adminTotalUsers => 'Total Users';
+
+  @override
+  String get adminTotalLabours => 'Labours';
+
+  @override
+  String get adminTotalCustomers => 'Customers';
+
+  @override
+  String get adminPendingVerifications => 'Pending Verifications';
+
+  @override
+  String get adminNoPendingVerifications =>
+      'No pending identity verifications.';
+
+  @override
+  String get adminApprove => 'Approve';
+
+  @override
+  String get adminReject => 'Reject';
+
+  @override
+  String get adminRejectTitle => 'Reject Verification';
+
+  @override
+  String get adminRejectReasonHint => 'Enter rejection reason (required)...';
+
+  @override
+  String get adminRejectReasonRequired => 'Rejection reason is required.';
+
+  @override
+  String get adminConfirmReject => 'Confirm Reject';
+
+  @override
+  String get adminFileNotFound => 'File not found in storage';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
+  String get adminApprovedSuccess => 'Verification approved and user notified.';
+
+  @override
+  String get adminRejectedSuccess => 'Verification rejected and user notified.';
+
+  @override
+  String get adminCancel => 'Cancel';
 }

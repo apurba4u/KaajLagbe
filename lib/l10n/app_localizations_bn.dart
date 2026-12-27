@@ -1468,4 +1468,77 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get disputeSubmittedMessage =>
       'অভিযোগ গৃহীত হয়েছে। কাজলাগবে মধ্যস্থতাকারী দল ২ ঘণ্টার মধ্যে পর্যালোচনা করবে।';
+
+  @override
+  String get adminPortalTitle => 'কাজলাগবে অ্যাডমিন পোর্টাল';
+
+  @override
+  String get adminAccessDeniedTitle => 'প্রবেশাধিকার নেই';
+
+  @override
+  String get adminAccessDeniedBody =>
+      'এই পোর্টালটি শুধুমাত্র অ্যাডমিনদের জন্য সংরক্ষিত। আপনাকে সাইন আউট করা হয়েছে।';
+
+  @override
+  String get adminBackToLogin => 'লগইনে ফিরে যান';
+
+  @override
+  String get adminOverview => 'অ্যাডমিন ওভারভিউ';
+
+  @override
+  String get adminVerificationDesk => 'পরিচয়পত্র যাচাই ডেস্ক';
+
+  @override
+  String get adminSignOut => 'সাইন আউট';
+
+  @override
+  String get adminTotalUsers => 'মোট ব্যবহারকারী';
+
+  @override
+  String get adminTotalLabours => 'শ্রমিক';
+
+  @override
+  String get adminTotalCustomers => 'গ্রাহক';
+
+  @override
+  String get adminPendingVerifications => 'অপেক্ষমাণ যাচাই';
+
+  @override
+  String get adminNoPendingVerifications =>
+      'কোনো অপেক্ষমাণ পরিচয়পত্র যাচাই নেই।';
+
+  @override
+  String get adminApprove => 'অনুমোদন';
+
+  @override
+  String get adminReject => 'বাতিল';
+
+  @override
+  String get adminRejectTitle => 'যাচাই বাতিল করুন';
+
+  @override
+  String get adminRejectReasonHint => 'বাতিলের কারণ লিখুন (আবশ্যিক)...';
+
+  @override
+  String get adminRejectReasonRequired => 'বাতিলের কারণ অবশ্যই লিখতে হবে।';
+
+  @override
+  String get adminConfirmReject => 'বাতিল নিশ্চিত করুন';
+
+  @override
+  String get adminFileNotFound => 'স্টোরেজে ফাইল পাওয়া যায়নি';
+
+  @override
+  String get adminRefresh => 'রিফ্রেশ';
+
+  @override
+  String get adminApprovedSuccess =>
+      'পরিচয়পত্র অনুমোদিত হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।';
+
+  @override
+  String get adminRejectedSuccess =>
+      'পরিচয়পত্র বাতিল হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।';
+
+  @override
+  String get adminCancel => 'বাতিল';
 }
