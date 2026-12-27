@@ -607,5 +607,13 @@
   "jobStatusOpen": "Open",
   "jobStatusBooked": "Booked",
   "jobStatusCancelled": "Cancelled",
-  "jobOpenJobsFeed": "Open Jobs Nearby"
+  "jobOpenJobsFeed": "Open Jobs Nearby",
+  "enterCheckinCodeLabel": "Enter 6-digit check-in OTP",
+  "checkInButton": "Check In (QR/OTP)",
+  "checkOutButton": "Check Out & Complete",
+  "checkInSuccessMsg": "Checked in! Work timer started.",
+  "checkOutSuccessMsg": "Checked out! Job marked completed.",
+  "waitingForCheckIn": "Waiting for worker check-in",
+  "liveSessionButton": "Identity check (QR/OTP)",
+  "qrPayloadLabel": "QR Check-In Payload"
 }

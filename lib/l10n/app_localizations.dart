@@ -3103,6 +3103,54 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আশেপাশের খোলা কাজ'**
   String get jobOpenJobsFeed;
+
+  /// No description provided for @enterCheckinCodeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'৬-সংখ্যার চেক-ইন ওটিপি দিন'**
+  String get enterCheckinCodeLabel;
+
+  /// No description provided for @checkInButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'চেক-ইন করুন (QR/OTP)'**
+  String get checkInButton;
+
+  /// No description provided for @checkOutButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'চেক-আউট ও কাজ সম্পন্ন করুন'**
+  String get checkOutButton;
+
+  /// No description provided for @checkInSuccessMsg.
+  ///
+  /// In bn, this message translates to:
+  /// **'চেক-ইন সম্পন্ন! কাজের সময় শুরু হয়েছে।'**
+  String get checkInSuccessMsg;
+
+  /// No description provided for @checkOutSuccessMsg.
+  ///
+  /// In bn, this message translates to:
+  /// **'চেক-আউট সম্পন্ন! কাজটি সম্পন্ন হয়েছে।'**
+  String get checkOutSuccessMsg;
+
+  /// No description provided for @waitingForCheckIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'কর্মীর চেক-ইনের অপেক্ষায়'**
+  String get waitingForCheckIn;
+
+  /// No description provided for @liveSessionButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিচয় যাচাই (QR/OTP)'**
+  String get liveSessionButton;
+
+  /// No description provided for @qrPayloadLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'QR চেক-ইন কোড'**
+  String get qrPayloadLabel;
 }
 
 class _AppLocalizationsDelegate

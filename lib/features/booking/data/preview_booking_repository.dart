@@ -2,6 +2,7 @@ import '../../../core/utils/business_rule_validators.dart';
 import '../../preview/domain/preview_data.dart';
 import '../domain/booking.dart';
 import '../domain/booking_repository.dart';
+import '../domain/work_session.dart';
 
 /// In-memory preview implementation of [BookingRepository] enforcing the same
 /// work-hour matching and overlap invariants as the Supabase backend.
@@ -161,8 +162,108 @@ class PreviewBookingRepository implements BookingRepository {
     return _bookings.where((b) => b.customerId == customerId).toList();
   }
 
+  final Map<String, BookingCheckinCode> _checkinCodes = {
+    'preview-booking-2': const BookingCheckinCode(
+      bookingId: 'preview-booking-2',
+      otpCode: '739204',
+      qrPayload: 'KAAJLAGBE:CHECKIN:preview-booking-2:739204',
+    ),
+  };
+
+  final Map<String, WorkSession> _sessions = {};
+
   @override
   Future<List<Booking>> getLabourBookings(String labourId) async {
     return _bookings.where((b) => b.labourId == labourId).toList();
+  }
+
+  @override
+  Future<BookingCheckinCode?> getCheckinCode(String bookingId) async {
+    return _checkinCodes[bookingId] ??
+        BookingCheckinCode(
+          bookingId: bookingId,
+          otpCode: '739204',
+          qrPayload: 'KAAJLAGBE:CHECKIN:$bookingId:739204',
+        );
+  }
+
+  @override
+  Future<WorkSession?> getWorkSession(String bookingId) async {
+    return _sessions[bookingId];
+  }
+
+  @override
+  Future<WorkSession> checkIn(
+    String bookingId,
+    String code, {
+    String method = 'otp',
+  }) async {
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx == -1) throw Exception('Booking not found.');
+    final booking = _bookings[idx];
+    if (booking.status != 'confirmed') {
+      throw Exception('Invalid booking status: Check-in requires a confirmed booking.');
+    }
+
+    final existingCode = _checkinCodes[bookingId] ??
+        BookingCheckinCode(
+          bookingId: bookingId,
+          otpCode: '739204',
+          qrPayload: 'KAAJLAGBE:CHECKIN:$bookingId:739204',
+        );
+
+    if (existingCode.failedAttempts >= existingCode.maxAttempts) {
+      throw Exception('Too many failed check-in attempts. Check-in is locked.');
+    }
+
+    final clean = code.trim();
+    final matches = (method == 'otp' && clean == existingCode.otpCode) ||
+        (method == 'qr' &&
+            (clean == existingCode.qrPayload || clean == existingCode.otpCode));
+
+    if (!matches) {
+      final nextFailed = existingCode.failedAttempts + 1;
+      _checkinCodes[bookingId] = BookingCheckinCode(
+        bookingId: bookingId,
+        otpCode: existingCode.otpCode,
+        qrPayload: existingCode.qrPayload,
+        failedAttempts: nextFailed,
+        maxAttempts: existingCode.maxAttempts,
+      );
+      final remaining = existingCode.maxAttempts - nextFailed;
+      throw Exception(
+        'Invalid check-in code. ${remaining < 0 ? 0 : remaining} attempts remaining.',
+      );
+    }
+
+    final session = WorkSession(
+      id: 'preview-session-${DateTime.now().millisecondsSinceEpoch}',
+      bookingId: bookingId,
+      labourId: booking.labourId,
+      checkinAt: DateTime.now(),
+      verifiedByMethod: method,
+      status: 'active',
+    );
+    _sessions[bookingId] = session;
+    _bookings[idx] = booking.copyWith(status: 'in_progress');
+    return session;
+  }
+
+  @override
+  Future<WorkSession> checkOut(String bookingId) async {
+    final session = _sessions[bookingId];
+    if (session == null || session.status != 'active') {
+      throw Exception('No active work session found for this booking.');
+    }
+    final completed = session.copyWith(
+      checkoutAt: DateTime.now(),
+      status: 'completed',
+    );
+    _sessions[bookingId] = completed;
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx != -1) {
+      _bookings[idx] = _bookings[idx].copyWith(status: 'completed');
+    }
+    return completed;
   }
 }

@@ -1,22 +1,30 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/presentation/widgets/language_toggle_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/auth_providers.dart';
+import '../../../booking/domain/work_session.dart';
+import '../../../booking/presentation/booking_providers.dart';
 
 /// On-Site QR Check-In & Live Timer screen faithfully following Stitch design `6733d4f9a5b746bb98705250e87c77a0`.
 class OnSiteCheckinTimerScreen extends ConsumerStatefulWidget {
   final String? workerName;
   final String? serviceCategory;
   final String? bookingId;
+  final bool isLabourView;
 
   const OnSiteCheckinTimerScreen({
     super.key,
     this.workerName,
     this.serviceCategory,
     this.bookingId,
+    this.isLabourView = false,
   });
 
   @override
@@ -25,6 +33,26 @@ class OnSiteCheckinTimerScreen extends ConsumerStatefulWidget {
 
 class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScreen> {
   bool _isBreakActive = false;
+  bool _isSubmitting = false;
+  Timer? _ticker;
+  final _codeController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.bookingId != null) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _codeController.dispose();
+    super.dispose();
+  }
 
   void _showPreviewSnackBar(String action) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -43,6 +71,19 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
     final workerName = widget.workerName ?? (isBangla ? 'রফিকুল ইসলাম' : 'Rafiqul Islam');
     final service = widget.serviceCategory ?? (isBangla ? 'সিলিং ফ্যান ও সুইচবোর্ড মেরামত' : 'Ceiling Fan & Switchboard Repair');
     final bookingId = widget.bookingId ?? '#KL-849204';
+
+    final profile = widget.bookingId != null
+        ? ref.watch(currentUserProfileProvider).valueOrNull
+        : null;
+    final effectiveIsLabour =
+        widget.isLabourView || (profile?.role == UserRole.labour);
+    final sessionAsync = widget.bookingId != null
+        ? ref.watch(workSessionProvider(widget.bookingId!))
+        : const AsyncValue<WorkSession?>.data(null);
+    final session = sessionAsync.valueOrNull;
+    final checkinCode = (widget.bookingId != null && !effectiveIsLabour)
+        ? ref.watch(bookingCheckinCodeProvider(widget.bookingId!)).valueOrNull
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -79,11 +120,25 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
             const SizedBox(height: 12),
 
             // Card 1: Identity & Security PIN Box
-            _buildIdentityCard(context, l10n, isBangla, workerName),
+            _buildIdentityCard(
+              context,
+              l10n,
+              isBangla,
+              workerName,
+              effectiveIsLabour: effectiveIsLabour,
+              checkinCode: checkinCode,
+              session: session,
+            ),
             const SizedBox(height: 16),
 
             // Card 2: Live Work Session Timer
-            _buildLiveTimerCard(context, l10n, isBangla),
+            _buildLiveTimerCard(
+              context,
+              l10n,
+              isBangla,
+              effectiveIsLabour: effectiveIsLabour,
+              session: session,
+            ),
             const SizedBox(height: 16),
 
             // Card 3: Booking Summary & Protection
@@ -185,8 +240,11 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
     BuildContext context,
     AppLocalizations l10n,
     bool isBangla,
-    String workerName,
-  ) {
+    String workerName, {
+    required bool effectiveIsLabour,
+    BookingCheckinCode? checkinCode,
+    WorkSession? session,
+  }) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -406,46 +464,146 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
                   spacing: 12,
                   runSpacing: 10,
                   children: [
-                    // 4 Digit Boxes
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildPinDigit(isBangla ? '৭' : '7'),
-                        const SizedBox(width: 4),
-                        _buildPinDigit(isBangla ? '৩' : '3'),
-                        const SizedBox(width: 4),
-                        _buildPinDigit(isBangla ? '৯' : '9'),
-                        const SizedBox(width: 4),
-                        _buildPinDigit(isBangla ? '২' : '2'),
-                      ],
-                    ),
-                    // QR Box Indicator
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.onSurface,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.qr_code_2_rounded,
-                            color: AppColors.surface,
-                            size: 28,
-                          ),
+                    if (effectiveIsLabour && widget.bookingId != null && session == null)
+                      SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              key: const Key('checkin_code_field'),
+                              controller: _codeController,
+                              decoration: InputDecoration(
+                                labelText: l10n.enterCheckinCodeLabel,
+                                hintText: '739204',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                isDense: true,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ElevatedButton.icon(
+                              key: const Key('check_in_submit_button'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.onPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () async {
+                                      final code = _codeController.text.trim();
+                                      if (code.isEmpty) return;
+                                      setState(() => _isSubmitting = true);
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      try {
+                                        final method = code.startsWith('KAAJLAGBE:')
+                                            ? 'qr'
+                                            : 'otp';
+                                        await ref.read(bookingRepositoryProvider).checkIn(
+                                              widget.bookingId!,
+                                              code,
+                                              method: method,
+                                            );
+                                        ref.invalidate(workSessionProvider(widget.bookingId!));
+                                        final profile =
+                                            ref.read(currentUserProfileProvider).valueOrNull;
+                                        if (profile != null) {
+                                          ref.invalidate(labourBookingsProvider(profile.id));
+                                        }
+                                        if (mounted) {
+                                          messenger.clearSnackBars();
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(l10n.checkInSuccessMsg),
+                                              backgroundColor: AppColors.secondary,
+                                            ),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        if (mounted) {
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                e.toString().replaceFirst('Exception: ', ''),
+                                              ),
+                                              backgroundColor: AppColors.error,
+                                            ),
+                                          );
+                                        }
+                                      } finally {
+                                        if (mounted) setState(() => _isSubmitting = false);
+                                      }
+                                    },
+                              icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                              label: Text(l10n.checkInButton),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.workerScanLabel,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            fontSize: 10,
-                          ),
+                      )
+                    else ...[
+                      // Digit Boxes (6-digit server OTP when live, 4-digit preview otherwise)
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
+                        children: [
+                          for (final ch in (checkinCode?.otpCode ?? '7392').split(''))
+                            _buildPinDigit(
+                              isBangla ? NumberFormatter.toBengaliDigits(ch) : ch,
+                            ),
+                        ],
+                      ),
+                      // QR Box Indicator
+                      InkWell(
+                        onTap: checkinCode == null
+                            ? null
+                            : () {
+                                showDialog<void>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: Text(l10n.qrPayloadLabel),
+                                    content: SelectableText(checkinCode.qrPayload),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.of(ctx).pop(),
+                                        child: Text(l10n.cancel),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppColors.onSurface,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.qr_code_2_rounded,
+                                color: AppColors.surface,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.workerScanLabel,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: AppColors.onSurfaceVariant,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -485,10 +643,35 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
   Widget _buildLiveTimerCard(
     BuildContext context,
     AppLocalizations l10n,
-    bool isBangla,
-  ) {
-    final timerDigits = isBangla ? '০১:২৪:৩৫' : '01:24:35';
-    final timerText = isBangla ? '১ ঘণ্টা ২৪ মিনিট' : '1 hr 24 min';
+    bool isBangla, {
+    required bool effectiveIsLabour,
+    WorkSession? session,
+  }) {
+    String timerDigits;
+    String timerText;
+
+    if (widget.bookingId == null) {
+      timerDigits = isBangla ? '০১:২৪:৩৫' : '01:24:35';
+      timerText = isBangla ? '১ ঘণ্টা ২৪ মিনিট' : '1 hr 24 min';
+    } else if (session == null) {
+      timerDigits = isBangla ? '০০:০০:০০' : '00:00:00';
+      timerText = l10n.waitingForCheckIn;
+    } else {
+      final end = session.checkoutAt ?? DateTime.now();
+      final diff = end.isAfter(session.checkinAt)
+          ? end.difference(session.checkinAt)
+          : Duration.zero;
+      final h = diff.inHours.toString().padLeft(2, '0');
+      final m = (diff.inMinutes % 60).toString().padLeft(2, '0');
+      final s = (diff.inSeconds % 60).toString().padLeft(2, '0');
+      final rawDigits = '$h:$m:$s';
+      timerDigits = isBangla ? NumberFormatter.toBengaliDigits(rawDigits) : rawDigits;
+      final hrNum = isBangla ? NumberFormatter.toBengaliDigits(diff.inHours) : '${diff.inHours}';
+      final minNum = isBangla
+          ? NumberFormatter.toBengaliDigits(diff.inMinutes % 60)
+          : '${diff.inMinutes % 60}';
+      timerText = isBangla ? '$hrNum ঘণ্টা $minNum মিনিট' : '$hrNum hr $minNum min';
+    }
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -787,12 +970,57 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   elevation: 1,
                 ),
-                onPressed: () => _showPreviewSnackBar(l10n.completeJobAction),
+                onPressed: widget.bookingId == null
+                    ? () => _showPreviewSnackBar(l10n.completeJobAction)
+                    : (effectiveIsLabour &&
+                            session != null &&
+                            session.status == 'active' &&
+                            !_isSubmitting)
+                        ? () async {
+                            setState(() => _isSubmitting = true);
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await ref
+                                  .read(bookingRepositoryProvider)
+                                  .checkOut(widget.bookingId!);
+                              ref.invalidate(workSessionProvider(widget.bookingId!));
+                              final profile =
+                                  ref.read(currentUserProfileProvider).valueOrNull;
+                              if (profile != null) {
+                                ref.invalidate(labourBookingsProvider(profile.id));
+                              }
+                              if (mounted) {
+                                messenger.clearSnackBars();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.checkOutSuccessMsg),
+                                    backgroundColor: AppColors.secondary,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      e.toString().replaceFirst('Exception: ', ''),
+                                    ),
+                                    backgroundColor: AppColors.error,
+                                  ),
+                                );
+                              }
+                            } finally {
+                              if (mounted) setState(() => _isSubmitting = false);
+                            }
+                          }
+                        : null,
                 icon: const Icon(Icons.task_alt_rounded, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    l10n.completeJobAction,
+                    widget.bookingId != null && effectiveIsLabour
+                        ? l10n.checkOutButton
+                        : l10n.completeJobAction,
                     style: AppTextStyles.labelMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.onPrimary,

@@ -9,6 +9,7 @@ import '../../../auth/presentation/auth_providers.dart';
 import '../../../booking/domain/booking.dart';
 import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
+import '../../../job/presentation/screens/on_site_checkin_timer_screen.dart';
 
 /// Customer Bookings & Tracking screen faithfully following Stitch design `bb37894de08b43d09d4e6091244ea6a6`.
 class CustomerBookingsScreen extends ConsumerStatefulWidget {
@@ -222,6 +223,32 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
                         ),
                         child: Text(l10n.cancel),
                       ),
+                    if (booking.status == 'confirmed' || booking.status == 'in_progress') ...[
+                      const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => OnSiteCheckinTimerScreen(
+                                bookingId: booking.id,
+                                workerName: booking.labourName,
+                                serviceCategory: isBangla
+                                    ? (booking.skillNameBn ?? booking.skillName)
+                                    : booking.skillName,
+                                isLabourView: false,
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        ),
+                        icon: const Icon(Icons.qr_code_2_rounded, size: 15),
+                        label: Text(l10n.liveSessionButton),
+                      ),
+                    ],
                     const Spacer(),
                     OutlinedButton.icon(
                       onPressed: () {

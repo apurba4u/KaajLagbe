@@ -144,5 +144,45 @@ void main() {
         FlutterError.onError = flutterExceptionHandler;
       }
     });
+
+    testWidgets('Live labour view allows OTP check-in and check-out', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: [Locale('bn'), Locale('en')],
+            home: OnSiteCheckinTimerScreen(
+              bookingId: 'preview-booking-2',
+              workerName: 'Rahim Uddin',
+              isLabourView: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Enter valid preview OTP 739204 and tap Check In
+      await tester.enterText(find.byKey(const Key('checkin_code_field')), '739204');
+      await tester.tap(find.byKey(const Key('check_in_submit_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Checked in! Work timer started.'), findsOneWidget);
+
+      // Tap Check Out & Complete
+      final completeBtn = find.byKey(const Key('complete_job_button'));
+      await tester.ensureVisible(completeBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(completeBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Checked out! Job marked completed.'), findsOneWidget);
+    });
   });
 }

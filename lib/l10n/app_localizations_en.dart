@@ -1606,4 +1606,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobOpenJobsFeed => 'Open Jobs Nearby';
+
+  @override
+  String get enterCheckinCodeLabel => 'Enter 6-digit check-in OTP';
+
+  @override
+  String get checkInButton => 'Check In (QR/OTP)';
+
+  @override
+  String get checkOutButton => 'Check Out & Complete';
+
+  @override
+  String get checkInSuccessMsg => 'Checked in! Work timer started.';
+
+  @override
+  String get checkOutSuccessMsg => 'Checked out! Job marked completed.';
+
+  @override
+  String get waitingForCheckIn => 'Waiting for worker check-in';
+
+  @override
+  String get liveSessionButton => 'Identity check (QR/OTP)';
+
+  @override
+  String get qrPayloadLabel => 'QR Check-In Payload';
 }

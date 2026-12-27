@@ -1,6 +1,7 @@
 import 'booking.dart';
+import 'work_session.dart';
 
-/// Contract for creating and managing bookings via server-side RPCs.
+/// Contract for creating and managing bookings and work sessions via server-side RPCs.
 abstract class BookingRepository {
   Future<Booking> createBooking({
     required String labourId,
@@ -24,4 +25,16 @@ abstract class BookingRepository {
   Future<List<Booking>> getCustomerBookings(String customerId);
 
   Future<List<Booking>> getLabourBookings(String labourId);
+
+  Future<BookingCheckinCode?> getCheckinCode(String bookingId);
+
+  Future<WorkSession?> getWorkSession(String bookingId);
+
+  Future<WorkSession> checkIn(
+    String bookingId,
+    String code, {
+    String method = 'otp',
+  });
+
+  Future<WorkSession> checkOut(String bookingId);
 }

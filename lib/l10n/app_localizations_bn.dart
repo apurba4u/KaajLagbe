@@ -1611,4 +1611,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get jobOpenJobsFeed => 'আশেপাশের খোলা কাজ';
+
+  @override
+  String get enterCheckinCodeLabel => '৬-সংখ্যার চেক-ইন ওটিপি দিন';
+
+  @override
+  String get checkInButton => 'চেক-ইন করুন (QR/OTP)';
+
+  @override
+  String get checkOutButton => 'চেক-আউট ও কাজ সম্পন্ন করুন';
+
+  @override
+  String get checkInSuccessMsg => 'চেক-ইন সম্পন্ন! কাজের সময় শুরু হয়েছে।';
+
+  @override
+  String get checkOutSuccessMsg => 'চেক-আউট সম্পন্ন! কাজটি সম্পন্ন হয়েছে।';
+
+  @override
+  String get waitingForCheckIn => 'কর্মীর চেক-ইনের অপেক্ষায়';
+
+  @override
+  String get liveSessionButton => 'পরিচয় যাচাই (QR/OTP)';
+
+  @override
+  String get qrPayloadLabel => 'QR চেক-ইন কোড';
 }

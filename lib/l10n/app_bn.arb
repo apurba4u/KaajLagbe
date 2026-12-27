@@ -607,5 +607,13 @@
   "jobStatusOpen": "খোলা",
   "jobStatusBooked": "বুকড",
   "jobStatusCancelled": "বাতিল",
-  "jobOpenJobsFeed": "আশেপাশের খোলা কাজ"
+  "jobOpenJobsFeed": "আশেপাশের খোলা কাজ",
+  "enterCheckinCodeLabel": "৬-সংখ্যার চেক-ইন ওটিপি দিন",
+  "checkInButton": "চেক-ইন করুন (QR/OTP)",
+  "checkOutButton": "চেক-আউট ও কাজ সম্পন্ন করুন",
+  "checkInSuccessMsg": "চেক-ইন সম্পন্ন! কাজের সময় শুরু হয়েছে।",
+  "checkOutSuccessMsg": "চেক-আউট সম্পন্ন! কাজটি সম্পন্ন হয়েছে।",
+  "waitingForCheckIn": "কর্মীর চেক-ইনের অপেক্ষায়",
+  "liveSessionButton": "পরিচয় যাচাই (QR/OTP)",
+  "qrPayloadLabel": "QR চেক-ইন কোড"
 }

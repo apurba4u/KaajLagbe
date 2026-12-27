@@ -12,6 +12,7 @@ import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../customer/presentation/screens/worker_search_screen.dart';
 import '../../../job/presentation/job_providers.dart';
+import '../../../job/presentation/screens/on_site_checkin_timer_screen.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../preview/domain/preview_data.dart';
 
@@ -556,15 +557,89 @@ class _LabourHomeScreenState extends ConsumerState<LabourHomeScreen> {
                 const SizedBox(height: 16),
               ],
 
-              // 2.5 Live Pending Booking Requests (for signed-in labour)
+              // 2.5 Live Pending & Confirmed Booking Requests (for signed-in labour)
               if (widget.profile != null)
                 ref.watch(labourBookingsProvider(widget.profile!.id)).when(
                       data: (bookings) {
                         final pending = bookings.where((b) => b.status == 'pending').toList();
-                        if (pending.isEmpty) return const SizedBox.shrink();
+                        final active = bookings
+                            .where((b) => b.status == 'confirmed' || b.status == 'in_progress')
+                            .toList();
+                        if (pending.isEmpty && active.isEmpty) return const SizedBox.shrink();
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            for (final booking in active)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: AppColors.secondary.withValues(alpha: 0.4),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            booking.customerName ?? l10n.newJobRequestAlert,
+                                            style: AppTextStyles.titleMedium
+                                                .copyWith(fontWeight: FontWeight.bold),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.secondaryContainer,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            booking.status.toUpperCase(),
+                                            style: AppTextStyles.labelSmall.copyWith(
+                                              color: AppColors.secondary,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${booking.workDate.toIso8601String().split('T').first} • ${booking.startTime}-${booking.endTime}',
+                                      style: AppTextStyles.bodySmall
+                                          .copyWith(color: AppColors.textMuted),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.secondary,
+                                        foregroundColor: AppColors.onSecondary,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => OnSiteCheckinTimerScreen(
+                                              bookingId: booking.id,
+                                              workerName: booking.customerName,
+                                              isLabourView: true,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                                      label: Text(l10n.liveSessionButton),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             for (final booking in pending)
                               Container(
                                 margin: const EdgeInsets.only(bottom: 12),

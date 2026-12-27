@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/booking.dart';
 import '../domain/booking_repository.dart';
+import '../domain/work_session.dart';
 
 /// Supabase RPC-backed implementation of [BookingRepository].
 class SupabaseBookingRepository implements BookingRepository {
@@ -95,5 +96,54 @@ class SupabaseBookingRepository implements BookingRepository {
     return (rows as List<dynamic>)
         .map((e) => Booking.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
+  }
+
+  @override
+  Future<BookingCheckinCode?> getCheckinCode(String bookingId) async {
+    final res = await _supabase.rpc('get_booking_checkin_code', params: {
+      'p_booking_id': bookingId,
+    });
+    if (res == null) return null;
+    return BookingCheckinCode.fromJson(Map<String, dynamic>.from(res as Map));
+  }
+
+  @override
+  Future<WorkSession?> getWorkSession(String bookingId) async {
+    final rows = await _supabase
+        .from('work_sessions')
+        .select()
+        .eq('booking_id', bookingId)
+        .limit(1);
+    final list = rows as List<dynamic>;
+    if (list.isEmpty) return null;
+    return WorkSession.fromJson(Map<String, dynamic>.from(list.first as Map));
+  }
+
+  @override
+  Future<WorkSession> checkIn(
+    String bookingId,
+    String code, {
+    String method = 'otp',
+  }) async {
+    final res = await _supabase.rpc('check_in', params: {
+      'p_booking_id': bookingId,
+      'p_code': code,
+      'p_method': method,
+    });
+    final map = Map<String, dynamic>.from(res as Map);
+    if (map['ok'] != true) {
+      throw Exception(map['error'] as String? ?? 'Check-in failed.');
+    }
+    return WorkSession.fromJson(
+      Map<String, dynamic>.from(map['session'] as Map),
+    );
+  }
+
+  @override
+  Future<WorkSession> checkOut(String bookingId) async {
+    final res = await _supabase.rpc('check_out', params: {
+      'p_booking_id': bookingId,
+    });
+    return WorkSession.fromJson(Map<String, dynamic>.from(res as Map));
   }
 }

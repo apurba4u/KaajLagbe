@@ -171,6 +171,43 @@ select booking_id, old_status, new_status, changed_by, created_at
 from public.booking_status_history
 order by created_at desc limit 5;
 -- Expected Result: Rows showing pending -> confirmed / cancelled transitions
+
+-- 17. Wrong OTP/QR code fails check_in and creates no work_sessions row
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003'; -- Karim (approved labour)
+select public.check_in(
+  (select id from public.bookings where status = 'confirmed' limit 1),
+  '000000',
+  'otp'
+);
+-- Expected Result: {"ok": false, "error": "Invalid check-in code. 4 attempts remaining.", ...}
+-- Confirm no work_sessions row was created. (After 5 failed attempts, check_in locks.)
+
+-- 18. Check-in outside the booking time window fails
+-- (For a confirmed booking whose work_date/start_time..end_time is in the future)
+select public.check_in(
+  (select id from public.bookings where status = 'confirmed' and work_date > current_date limit 1),
+  '123456',
+  'otp'
+);
+-- Expected Result:
+-- ERROR: Outside booking window: Check-in is only allowed during the scheduled booking hours.
+
+-- 19. Unapproved or unassigned labour cannot check in
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005'; -- Nasir (pending_verification)
+select public.check_in(
+  (select id from public.bookings where status = 'confirmed' limit 1),
+  '123456',
+  'otp'
+);
+-- Expected Result:
+-- ERROR: Unauthorized: Only the assigned labour can check in. (or Only approved labours can check in.)
+
+-- 20. Client cannot insert or update work_sessions directly (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into public.work_sessions (booking_id, labour_id, verified_by_method)
+values ((select id from public.bookings limit 1), '00000000-0000-0000-0000-000000000003', 'otp');
+-- Expected Result:
+-- ERROR: Unauthorized: Work sessions can only be created or updated via server-side RPCs.
 ```
 
 ---

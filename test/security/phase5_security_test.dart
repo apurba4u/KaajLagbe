@@ -71,4 +71,69 @@ void main() {
       expect(devSetupAll, contains('trg_log_booking_status_change'));
     });
   });
+
+  group('Phase 5 Part 2 Work Session & Check-In Security Invariants', () {
+    late String migration007;
+    late String devSetupAll;
+
+    setUpAll(() {
+      migration007 = File(
+        'supabase/migrations/20261104000007_create_work_sessions_and_checkin_rpcs.sql',
+      ).readAsStringSync();
+      devSetupAll = File('supabase/dev_setup_all.sql').readAsStringSync();
+    });
+
+    test('Wrong code blocks session creation and locks after 5 failed attempts', () async {
+      expect(migration007, contains('Invalid check-in code'));
+      expect(migration007, contains('failed_attempts >= v_code.max_attempts'));
+      expect(devSetupAll, contains('create or replace function public.check_in'));
+
+      final repo = PreviewBookingRepository();
+      // preview-booking-2 is confirmed with OTP 739204
+      for (var i = 0; i < 5; i++) {
+        await expectLater(
+          () => repo.checkIn('preview-booking-2', '000000'),
+          throwsException,
+        );
+      }
+      expect(await repo.getWorkSession('preview-booking-2'), isNull);
+
+      // 6th attempt even with valid OTP is locked out
+      await expectLater(
+        () => repo.checkIn('preview-booking-2', '739204'),
+        throwsException,
+      );
+    });
+
+    test('Check-in outside booking time window fails in SQL RPC', () {
+      expect(migration007, contains("timezone('Asia/Dhaka', now())::timestamp"));
+      expect(migration007, contains('Outside booking window'));
+      expect(devSetupAll, contains('Outside booking window'));
+    });
+
+    test('Unapproved or other labour cannot check in & direct session writes blocked', () {
+      expect(migration007, contains('Only the assigned labour can check in.'));
+      expect(migration007, contains('Only approved labours can check in.'));
+      expect(migration007, contains('enforce_work_session_immutability'));
+      expect(
+        migration007,
+        contains('Work sessions can only be created or updated via server-side RPCs.'),
+      );
+    });
+
+    test('Valid check-in records checkin_at and check-out completes session', () async {
+      expect(migration007, contains('checkin_at'));
+      expect(migration007, contains('checkout_at'));
+      expect(migration007, contains('create or replace function public.check_out'));
+
+      final repo = PreviewBookingRepository();
+      final session = await repo.checkIn('preview-booking-2', '739204');
+      expect(session.status, 'active');
+      expect(session.checkinAt, isNotNull);
+
+      final completed = await repo.checkOut('preview-booking-2');
+      expect(completed.status, 'completed');
+      expect(completed.checkoutAt, isNotNull);
+    });
+  });
 }
