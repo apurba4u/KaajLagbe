@@ -7,6 +7,7 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/auth_providers.dart';
+import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../preview/domain/preview_data.dart';
 import '../../domain/job_post.dart';
 import '../job_providers.dart';
@@ -114,6 +115,20 @@ class MyJobsScreen extends ConsumerWidget {
                             ref.invalidate(myJobsProvider(activeUser.id));
                           }
                         : null,
+                    onChat: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ChatAgreementScreen(
+                            jobId: job.id,
+                            receiverId: PreviewData.labour1Id,
+                            currentUserId: activeUser.id,
+                            workerName: job.title,
+                            bookingCode: job.location,
+                            totalAmount: job.budget.toInt(),
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
@@ -131,6 +146,7 @@ class _JobCard extends StatelessWidget {
   final bool isBangla;
   final AppLocalizations l10n;
   final VoidCallback? onCancel;
+  final VoidCallback? onChat;
 
   const _JobCard({
     required this.job,
@@ -138,6 +154,7 @@ class _JobCard extends StatelessWidget {
     required this.isBangla,
     required this.l10n,
     this.onCancel,
+    this.onChat,
   });
 
   @override
@@ -221,16 +238,34 @@ class _JobCard extends StatelessWidget {
             '${job.workDate.toIso8601String().split('T').first} • ${job.startTime} - ${job.endTime}',
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted, fontSize: 11),
           ),
-          if (onCancel != null) ...[
+          if (onCancel != null || onChat != null) ...[
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onCancel,
-                child: Text(
-                  l10n.adminCancel,
-                  style: AppTextStyles.labelSmall.copyWith(color: AppColors.error),
-                ),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (onChat != null)
+                    OutlinedButton.icon(
+                      onPressed: onChat,
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 14),
+                      label: Text(
+                        l10n.directChatTitle,
+                        style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary),
+                      ),
+                    ),
+                  if (onCancel != null)
+                    TextButton(
+                      onPressed: onCancel,
+                      child: Text(
+                        l10n.adminCancel,
+                        style: AppTextStyles.labelSmall.copyWith(color: AppColors.error),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

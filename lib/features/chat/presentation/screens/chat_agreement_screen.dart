@@ -5,18 +5,29 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/auth_providers.dart';
+import '../../../preview/domain/preview_data.dart';
+import '../../domain/chat_message.dart';
+import '../chat_providers.dart';
 
 /// Customer-Labour Chat & Scope Agreement screen faithfully following Stitch design `13ffa801c24942c28a43aa4c30a1642a`.
+/// When [jobId] and [receiverId] are provided, streams and sends real-time messages via [ChatRepository].
 class ChatAgreementScreen extends ConsumerStatefulWidget {
   final String? workerName;
   final String? bookingCode;
   final int? totalAmount;
+  final String? jobId;
+  final String? receiverId;
+  final String? currentUserId;
 
   const ChatAgreementScreen({
     super.key,
     this.workerName,
     this.bookingCode,
     this.totalAmount,
+    this.jobId,
+    this.receiverId,
+    this.currentUserId,
   });
 
   @override
@@ -78,25 +89,52 @@ class _ChatAgreementScreenState extends ConsumerState<ChatAgreementScreen> {
     );
   }
 
-  void _sendMessage([String? presetText]) {
+  bool get _isRealtimeMode => widget.jobId != null && widget.receiverId != null;
+
+  String _resolveSenderId() {
+    if (widget.currentUserId != null) return widget.currentUserId!;
+    return ref.read(currentAuthUserProvider)?.id ?? PreviewData.customer1Id;
+  }
+
+  Future<void> _sendMessage([String? presetText]) async {
     final text = presetText ?? _messageController.text.trim();
     if (text.isEmpty) return;
 
-    final isBangla = Localizations.localeOf(context).languageCode == 'bn';
-    setState(() {
-      _messages.add({
-        'sender': 'customer',
-        'name': isBangla ? 'আপনি' : 'You',
-        'nameEn': 'You',
-        'time': isBangla ? 'এখন' : 'Just now',
-        'timeEn': 'Just now',
-        'text': text,
-        'textEn': text,
-      });
-    });
-
     if (presetText == null) {
       _messageController.clear();
+    }
+
+    if (_isRealtimeMode) {
+      try {
+        await ref.read(chatRepositoryProvider).sendMessage(
+              jobId: widget.jobId!,
+              senderId: _resolveSenderId(),
+              receiverId: widget.receiverId!,
+              body: text,
+            );
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.toString()),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+      }
+    } else {
+      final isBangla = Localizations.localeOf(context).languageCode == 'bn';
+      setState(() {
+        _messages.add({
+          'sender': 'customer',
+          'name': isBangla ? 'আপনি' : 'You',
+          'nameEn': 'You',
+          'time': isBangla ? 'এখন' : 'Just now',
+          'timeEn': 'Just now',
+          'text': text,
+          'textEn': text,
+        });
+      });
     }
 
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -161,72 +199,147 @@ class _ChatAgreementScreenState extends ConsumerState<ChatAgreementScreen> {
             workerName: effectiveWorkerName,
           ),
 
-          // 2. Scrollable Chat Stream (includes Booking Context, Notice, Messages, Agreement)
+          // 2. Scrollable Chat Stream (Realtime when jobId+receiverId provided, static otherwise)
           Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: _messages.length + 2, // +2 for context card and security notice
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _buildBookingContextCard(
-                      isBangla: isBangla,
-                      l10n: l10n,
-                      bookingCode: effectiveBookingCode,
-                      totalAmount: effectiveAmount,
-                    ),
-                  );
-                }
+            child: _isRealtimeMode
+                ? _buildRealtimeChatList(
+                    l10n: l10n,
+                    isBangla: isBangla,
+                    bookingCode: effectiveBookingCode,
+                    totalAmount: effectiveAmount,
+                    workerName: effectiveWorkerName,
+                  )
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    itemCount: _messages.length + 2, // +2 for context card and security notice
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _buildBookingContextCard(
+                            isBangla: isBangla,
+                            l10n: l10n,
+                            bookingCode: effectiveBookingCode,
+                            totalAmount: effectiveAmount,
+                          ),
+                        );
+                      }
 
-                if (index == 1) {
-                  return Column(
-                    children: [
-                      _buildSecurityNotice(l10n),
-                      const SizedBox(height: 12),
-                      _buildTimestampDivider(isBangla ? 'আজ, দুপুর ২:১৫' : 'Today, 2:15 PM'),
-                      const SizedBox(height: 12),
-                    ],
-                  );
-                }
+                      if (index == 1) {
+                        return Column(
+                          children: [
+                            _buildSecurityNotice(l10n),
+                            const SizedBox(height: 12),
+                            _buildTimestampDivider(isBangla ? 'আজ, দুপুর ২:১৫' : 'Today, 2:15 PM'),
+                            const SizedBox(height: 12),
+                          ],
+                        );
+                      }
 
-                final item = _messages[index - 2];
-                final sender = item['sender'] as String;
+                      final item = _messages[index - 2];
+                      final sender = item['sender'] as String;
 
-                if (sender == 'agreement') {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: _buildDigitalAgreementCard(
-                      isBangla: isBangla,
-                      l10n: l10n,
-                      totalAmount: effectiveAmount,
-                    ),
-                  );
-                }
+                      if (sender == 'agreement') {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: _buildDigitalAgreementCard(
+                            isBangla: isBangla,
+                            l10n: l10n,
+                            totalAmount: effectiveAmount,
+                          ),
+                        );
+                      }
 
-                final isCustomer = sender == 'customer';
-                final messageText = isBangla ? item['text'] as String : (item['textEn'] ?? item['text']) as String;
-                final senderName = isBangla ? item['name'] as String : (item['nameEn'] ?? item['name']) as String;
-                final messageTime = isBangla ? item['time'] as String : (item['timeEn'] ?? item['time']) as String;
+                      final isCustomer = sender == 'customer';
+                      final messageText = isBangla ? item['text'] as String : (item['textEn'] ?? item['text']) as String;
+                      final senderName = isBangla ? item['name'] as String : (item['nameEn'] ?? item['name']) as String;
+                      final messageTime = isBangla ? item['time'] as String : (item['timeEn'] ?? item['time']) as String;
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _buildMessageBubble(
-                    isCustomer: isCustomer,
-                    senderName: senderName,
-                    time: messageTime,
-                    text: messageText,
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildMessageBubble(
+                          isCustomer: isCustomer,
+                          senderName: senderName,
+                          time: messageTime,
+                          text: messageText,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
 
           // 3. Quick Actions & Text Input Bar
           _buildBottomInputArea(l10n: l10n, isBangla: isBangla),
         ],
       ),
+    );
+  }
+
+  Widget _buildRealtimeChatList({
+    required AppLocalizations l10n,
+    required bool isBangla,
+    required String bookingCode,
+    required int totalAmount,
+    required String workerName,
+  }) {
+    final messagesAsync = ref.watch(jobChatMessagesProvider(widget.jobId!));
+    final myId = _resolveSenderId();
+
+    return messagesAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Text(
+            err.toString(),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+      data: (List<ChatMessage> messages) {
+        return ListView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          itemCount: messages.length + 2,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _buildBookingContextCard(
+                  isBangla: isBangla,
+                  l10n: l10n,
+                  bookingCode: bookingCode,
+                  totalAmount: totalAmount,
+                ),
+              );
+            }
+            if (index == 1) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _buildSecurityNotice(l10n),
+              );
+            }
+
+            final msg = messages[index - 2];
+            final isMine = msg.senderId == myId;
+            final local = msg.createdAt.toLocal();
+            final timeStr =
+                '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildMessageBubble(
+                isCustomer: isMine,
+                senderName: isMine ? (isBangla ? 'আপনি' : 'You') : workerName,
+                time: isBangla ? NumberFormatter.toBengaliDigits(timeStr) : timeStr,
+                text: msg.body,
+              ),
+            );
+          },
+        );
+      },
     );
   }
 

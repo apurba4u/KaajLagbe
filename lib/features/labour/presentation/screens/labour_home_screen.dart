@@ -8,7 +8,9 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/screens/profile_settings_screen.dart';
+import '../../../chat/presentation/screens/chat_agreement_screen.dart';
 import '../../../customer/presentation/screens/worker_search_screen.dart';
+import '../../../job/presentation/job_providers.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../preview/domain/preview_data.dart';
 
@@ -817,6 +819,108 @@ class _LabourHomeScreenState extends ConsumerState<LabourHomeScreen> {
               ),
 
               const SizedBox(height: 18),
+
+              // Open Jobs Nearby (from public.jobs)
+              Builder(
+                builder: (context) {
+                  final openJobsAsync = ref.watch(openJobsProvider);
+                  return openJobsAsync.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (jobs) {
+                      if (jobs.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.jobOpenJobsFeed,
+                            style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 10),
+                          for (final job in jobs.take(3)) ...[
+                            Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.outline),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          job.title,
+                                          style: AppTextStyles.labelLarge
+                                              .copyWith(fontWeight: FontWeight.bold),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        NumberFormatter.formatCurrency(
+                                          job.budget,
+                                          languageCode: isBangla ? 'bn' : 'en',
+                                        ),
+                                        style: AppTextStyles.labelMedium.copyWith(
+                                          color: AppColors.secondary,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${job.location} • ${job.startTime}-${job.endTime}',
+                                    style: AppTextStyles.bodySmall
+                                        .copyWith(color: AppColors.textMuted, fontSize: 11),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: AppColors.primary,
+                                        side: const BorderSide(color: AppColors.primary),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 6),
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => ChatAgreementScreen(
+                                              jobId: job.id,
+                                              receiverId: job.customerId,
+                                              currentUserId: activeUser.id,
+                                              workerName: job.title,
+                                              bookingCode: job.location,
+                                              totalAmount: job.budget.toInt(),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 15),
+                                      label: Text(l10n.directChatTitle),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
 
               // 6. Discover Nearby Work Floating CTA Banner
               Container(

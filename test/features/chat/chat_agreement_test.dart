@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaajlagbe/features/chat/domain/chat_message.dart';
+import 'package:kaajlagbe/features/chat/domain/chat_repository.dart';
+import 'package:kaajlagbe/features/chat/presentation/chat_providers.dart';
 import 'package:kaajlagbe/features/chat/presentation/screens/chat_agreement_screen.dart';
 import 'package:kaajlagbe/l10n/app_localizations.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockChatRepository extends Mock implements ChatRepository {}
 
 void main() {
   Widget buildTestableWidget({
@@ -99,6 +105,73 @@ void main() {
       } finally {
         FlutterError.onError = flutterExceptionHandler;
       }
+    });
+
+    testWidgets('Realtime mode streams job messages and sends via ChatRepository', (tester) async {
+      final mockRepo = MockChatRepository();
+      final now = DateTime(2026, 11, 17, 14, 0);
+      final streamedMsg = ChatMessage(
+        id: 'm-1',
+        jobId: 'job-1',
+        senderId: 'labour-1',
+        receiverId: 'cust-1',
+        body: 'Hello, I am ready for the job.',
+        createdAt: now,
+      );
+
+      when(() => mockRepo.watchMessages('job-1'))
+          .thenAnswer((_) => Stream.value([streamedMsg]));
+      when(
+        () => mockRepo.sendMessage(
+          jobId: any(named: 'jobId'),
+          senderId: any(named: 'senderId'),
+          receiverId: any(named: 'receiverId'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => streamedMsg);
+
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(mockRepo),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: [Locale('bn'), Locale('en')],
+            home: ChatAgreementScreen(
+              jobId: 'job-1',
+              receiverId: 'labour-1',
+              currentUserId: 'cust-1',
+              workerName: 'Karim Mia',
+              bookingCode: 'Mirpur 10',
+              totalAmount: 700,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hello, I am ready for the job.'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Please come at 10 AM.');
+      await tester.tap(find.byKey(const Key('chat_send_btn')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockRepo.sendMessage(
+          jobId: 'job-1',
+          senderId: 'cust-1',
+          receiverId: 'labour-1',
+          body: 'Please come at 10 AM.',
+        ),
+      ).called(1);
     });
   });
 }
