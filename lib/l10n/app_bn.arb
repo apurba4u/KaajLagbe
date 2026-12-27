@@ -619,5 +619,20 @@
   "rateThisWorker": "কর্মীকে রেটিং দিন",
   "votePositive": "ভালো (+১)",
   "voteNegative": "খারাপ (-০.৫)",
-  "voteSubmittedSuccess": "ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।"
+  "voteSubmittedSuccess": "ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।",
+  "complaintsNavLabel": "অভিযোগসমূহ",
+  "myComplaintsSectionTitle": "আমার অভিযোগ ও অবস্থা",
+  "uploadPhotoEvidence": "ছবি প্রমাণ আপলোড করুন",
+  "respondToComplaintLabel": "অভিযোগের জবাব দিন",
+  "appealDecisionLabel": "সিদ্ধান্তের বিরুদ্ধে আপিল",
+  "complaintSubmittedSuccess": "অভিযোগ জমা হয়েছে! বুকিংটি বিরোধপূর্ণ হিসেবে চিহ্নিত হয়েছে।",
+  "responseSubmittedSuccess": "জবাব পাঠানো হয়েছে।",
+  "appealSubmittedSuccess": "আপিল পর্যালোচনার জন্য জমা হয়েছে।",
+  "adminComplaintsDeskTitle": "অভিযোগ ও বিরোধ নিষ্পত্তি ডেস্ক",
+  "issueDecisionButton": "সিদ্ধান্ত দিন",
+  "decisionNoteLabel": "সিদ্ধান্তের কারণ / নোট",
+  "decisionNoViolation": "কোনো লঙ্ঘন নেই",
+  "decisionPartial": "আংশিক",
+  "decisionConfirmed": "অভিযোগ প্রমাণিত",
+  "reportIssueButton": "অভিযোগ জানান"
 }

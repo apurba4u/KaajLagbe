@@ -619,5 +619,20 @@
   "rateThisWorker": "Rate this worker",
   "votePositive": "Positive (+1)",
   "voteNegative": "Negative (-0.5)",
-  "voteSubmittedSuccess": "Thank you! Your skill vote has been recorded."
+  "voteSubmittedSuccess": "Thank you! Your skill vote has been recorded.",
+  "complaintsNavLabel": "Complaints",
+  "myComplaintsSectionTitle": "My Complaints & Status",
+  "uploadPhotoEvidence": "Upload Photo Evidence",
+  "respondToComplaintLabel": "Respond to Complaint",
+  "appealDecisionLabel": "Appeal Decision",
+  "complaintSubmittedSuccess": "Complaint submitted! Booking marked disputed.",
+  "responseSubmittedSuccess": "Response submitted.",
+  "appealSubmittedSuccess": "Appeal submitted for admin review.",
+  "adminComplaintsDeskTitle": "Complaints & Disputes Desk",
+  "issueDecisionButton": "Issue Decision",
+  "decisionNoteLabel": "Decision Reason / Note",
+  "decisionNoViolation": "No Violation",
+  "decisionPartial": "Partial",
+  "decisionConfirmed": "Confirmed Violation",
+  "reportIssueButton": "Report Issue"
 }

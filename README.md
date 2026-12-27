@@ -234,6 +234,31 @@ select score, badge_active from public.labour_skills
 where labour_id = '00000000-0000-0000-0000-000000000003';
 select action, target_type, metadata from public.audit_logs
 where action = 'skill_score_recalculated' order by created_at desc limit 5;
+
+-- 24. Complaint requires a valid own booking (MUST FAIL for unrelated user)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002'; -- Sadia (not in Rahim/Karim booking)
+select public.submit_complaint(
+  (select id from public.bookings where customer_id = '00000000-0000-0000-0000-000000000001' limit 1),
+  'poor_quality',
+  'Unauthorized complaint'
+);
+-- Expected Result:
+-- ERROR: Unauthorized: You can only file a complaint for your own booking.
+
+-- 25. Third party cannot read complaints (MUST RETURN 0 ROWS)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002'; -- Sadia
+select * from public.complaints where complainant_id = '00000000-0000-0000-0000-000000000001';
+-- Expected Result: 0 rows returned
+
+-- 26. Non-admin cannot issue complaint decision (MUST FAIL)
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'; -- Rahim
+select public.admin_issue_decision(
+  (select id from public.complaints limit 1),
+  'confirmed',
+  'Self decision'
+);
+-- Expected Result:
+-- ERROR: Unauthorized: Only administrators can issue complaint decisions.
 ```
 
 ---

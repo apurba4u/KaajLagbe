@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import '../../../auth/presentation/screens/phone_login_screen.dart';
+import 'admin_complaints_desk_screen.dart';
 import 'admin_overview_screen.dart';
 import 'admin_verification_desk_screen.dart';
 
@@ -192,6 +193,7 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
         onOpenVerificationDesk: () => setState(() => _selectedIndex = 1),
       ),
       const AdminVerificationDeskScreen(showAppBar: false),
+      const AdminComplaintsDeskScreen(showAppBar: false),
     ];
 
     return Scaffold(
@@ -270,6 +272,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                       selectedIcon: const Icon(Icons.assignment_ind_rounded),
                       label: Text(l10n.adminVerificationDesk),
                     ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.gavel_outlined),
+                      selectedIcon: const Icon(Icons.gavel_rounded),
+                      label: Text(l10n.complaintsNavLabel),
+                    ),
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppColors.outline),
@@ -292,6 +299,11 @@ class _AdminWebShellState extends ConsumerState<AdminWebShell> {
                   icon: const Icon(Icons.assignment_ind_outlined),
                   selectedIcon: const Icon(Icons.assignment_ind_rounded),
                   label: l10n.adminVerificationDesk,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.gavel_outlined),
+                  selectedIcon: const Icon(Icons.gavel_rounded),
+                  label: l10n.complaintsNavLabel,
                 ),
               ],
             ),

@@ -1648,4 +1648,50 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get voteSubmittedSuccess =>
       'ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।';
+
+  @override
+  String get complaintsNavLabel => 'অভিযোগসমূহ';
+
+  @override
+  String get myComplaintsSectionTitle => 'আমার অভিযোগ ও অবস্থা';
+
+  @override
+  String get uploadPhotoEvidence => 'ছবি প্রমাণ আপলোড করুন';
+
+  @override
+  String get respondToComplaintLabel => 'অভিযোগের জবাব দিন';
+
+  @override
+  String get appealDecisionLabel => 'সিদ্ধান্তের বিরুদ্ধে আপিল';
+
+  @override
+  String get complaintSubmittedSuccess =>
+      'অভিযোগ জমা হয়েছে! বুকিংটি বিরোধপূর্ণ হিসেবে চিহ্নিত হয়েছে।';
+
+  @override
+  String get responseSubmittedSuccess => 'জবাব পাঠানো হয়েছে।';
+
+  @override
+  String get appealSubmittedSuccess => 'আপিল পর্যালোচনার জন্য জমা হয়েছে।';
+
+  @override
+  String get adminComplaintsDeskTitle => 'অভিযোগ ও বিরোধ নিষ্পত্তি ডেস্ক';
+
+  @override
+  String get issueDecisionButton => 'সিদ্ধান্ত দিন';
+
+  @override
+  String get decisionNoteLabel => 'সিদ্ধান্তের কারণ / নোট';
+
+  @override
+  String get decisionNoViolation => 'কোনো লঙ্ঘন নেই';
+
+  @override
+  String get decisionPartial => 'আংশিক';
+
+  @override
+  String get decisionConfirmed => 'অভিযোগ প্রমাণিত';
+
+  @override
+  String get reportIssueButton => 'অভিযোগ জানান';
 }

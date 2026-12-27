@@ -1643,4 +1643,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voteSubmittedSuccess =>
       'Thank you! Your skill vote has been recorded.';
+
+  @override
+  String get complaintsNavLabel => 'Complaints';
+
+  @override
+  String get myComplaintsSectionTitle => 'My Complaints & Status';
+
+  @override
+  String get uploadPhotoEvidence => 'Upload Photo Evidence';
+
+  @override
+  String get respondToComplaintLabel => 'Respond to Complaint';
+
+  @override
+  String get appealDecisionLabel => 'Appeal Decision';
+
+  @override
+  String get complaintSubmittedSuccess =>
+      'Complaint submitted! Booking marked disputed.';
+
+  @override
+  String get responseSubmittedSuccess => 'Response submitted.';
+
+  @override
+  String get appealSubmittedSuccess => 'Appeal submitted for admin review.';
+
+  @override
+  String get adminComplaintsDeskTitle => 'Complaints & Disputes Desk';
+
+  @override
+  String get issueDecisionButton => 'Issue Decision';
+
+  @override
+  String get decisionNoteLabel => 'Decision Reason / Note';
+
+  @override
+  String get decisionNoViolation => 'No Violation';
+
+  @override
+  String get decisionPartial => 'Partial';
+
+  @override
+  String get decisionConfirmed => 'Confirmed Violation';
+
+  @override
+  String get reportIssueButton => 'Report Issue';
 }

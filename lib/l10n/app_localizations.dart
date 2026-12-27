@@ -3175,6 +3175,96 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ধন্যবাদ! আপনার দক্ষতা ভোট সংরক্ষিত হয়েছে।'**
   String get voteSubmittedSuccess;
+
+  /// No description provided for @complaintsNavLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগসমূহ'**
+  String get complaintsNavLabel;
+
+  /// No description provided for @myComplaintsSectionTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার অভিযোগ ও অবস্থা'**
+  String get myComplaintsSectionTitle;
+
+  /// No description provided for @uploadPhotoEvidence.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি প্রমাণ আপলোড করুন'**
+  String get uploadPhotoEvidence;
+
+  /// No description provided for @respondToComplaintLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগের জবাব দিন'**
+  String get respondToComplaintLabel;
+
+  /// No description provided for @appealDecisionLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের বিরুদ্ধে আপিল'**
+  String get appealDecisionLabel;
+
+  /// No description provided for @complaintSubmittedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ জমা হয়েছে! বুকিংটি বিরোধপূর্ণ হিসেবে চিহ্নিত হয়েছে।'**
+  String get complaintSubmittedSuccess;
+
+  /// No description provided for @responseSubmittedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাব পাঠানো হয়েছে।'**
+  String get responseSubmittedSuccess;
+
+  /// No description provided for @appealSubmittedSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল পর্যালোচনার জন্য জমা হয়েছে।'**
+  String get appealSubmittedSuccess;
+
+  /// No description provided for @adminComplaintsDeskTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ ও বিরোধ নিষ্পত্তি ডেস্ক'**
+  String get adminComplaintsDeskTitle;
+
+  /// No description provided for @issueDecisionButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত দিন'**
+  String get issueDecisionButton;
+
+  /// No description provided for @decisionNoteLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের কারণ / নোট'**
+  String get decisionNoteLabel;
+
+  /// No description provided for @decisionNoViolation.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো লঙ্ঘন নেই'**
+  String get decisionNoViolation;
+
+  /// No description provided for @decisionPartial.
+  ///
+  /// In bn, this message translates to:
+  /// **'আংশিক'**
+  String get decisionPartial;
+
+  /// No description provided for @decisionConfirmed.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ প্রমাণিত'**
+  String get decisionConfirmed;
+
+  /// No description provided for @reportIssueButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ জানান'**
+  String get reportIssueButton;
 }
 
 class _AppLocalizationsDelegate

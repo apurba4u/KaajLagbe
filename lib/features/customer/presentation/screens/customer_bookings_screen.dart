@@ -9,6 +9,7 @@ import '../../../auth/presentation/auth_providers.dart';
 import '../../../booking/domain/booking.dart';
 import '../../../booking/presentation/booking_providers.dart';
 import '../../../chat/presentation/screens/chat_agreement_screen.dart';
+import '../../../dispute/presentation/screens/dispute_submission_screen.dart';
 import '../../../job/presentation/screens/on_site_checkin_timer_screen.dart';
 import '../../../labour/presentation/labour_providers.dart';
 
@@ -347,6 +348,25 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
                         ),
                         icon: const Icon(Icons.thumb_up_alt_outlined, size: 15),
                         label: Text(l10n.rateThisWorker),
+                      ),
+                    ],
+                    if (booking.status == 'completed' ||
+                        booking.status == 'in_progress' ||
+                        booking.status == 'disputed') ...[
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => DisputeSubmissionScreen(
+                                bookingId: booking.id,
+                                workerName: booking.labourName,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.flag_outlined, size: 15),
+                        label: Text(l10n.reportIssueButton),
                       ),
                     ],
                     const Spacer(),
