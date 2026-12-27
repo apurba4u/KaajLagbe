@@ -532,6 +532,25 @@ class _OnSiteCheckinTimerScreenState extends ConsumerState<OnSiteCheckinTimerScr
                                                 e.toString().replaceFirst('Exception: ', ''),
                                               ),
                                               backgroundColor: AppColors.error,
+                                              action: SnackBarAction(
+                                                label: l10n.retryAction,
+                                                textColor: Colors.white,
+                                                onPressed: () async {
+                                                  if (_isSubmitting) return;
+                                                  setState(() => _isSubmitting = true);
+                                                  try {
+                                                    final method = code.startsWith('KAAJLAGBE:') ? 'qr' : 'otp';
+                                                    await ref.read(bookingRepositoryProvider).checkIn(
+                                                          widget.bookingId!,
+                                                          code,
+                                                          method: method,
+                                                        );
+                                                    ref.invalidate(workSessionProvider(widget.bookingId!));
+                                                  } catch (_) {} finally {
+                                                    if (mounted) setState(() => _isSubmitting = false);
+                                                  }
+                                                },
+                                              ),
                                             ),
                                           );
                                         }

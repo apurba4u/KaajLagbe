@@ -3397,6 +3397,12 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পে-আউট অবস্থা: {status}'**
   String payoutStatusLabel(Object status);
+
+  /// No description provided for @retryAction.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুনরায় চেষ্টা করুন'**
+  String get retryAction;
 }
 
 class _AppLocalizationsDelegate

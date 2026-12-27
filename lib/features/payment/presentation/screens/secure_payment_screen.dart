@@ -83,8 +83,13 @@ class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: AppColors.error,
+          action: SnackBarAction(
+            label: l10n.retryAction,
+            textColor: Colors.white,
+            onPressed: () => _handlePayment(context, l10n),
+          ),
         ),
       );
     } finally {
@@ -118,8 +123,13 @@ class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: AppColors.error,
+          action: SnackBarAction(
+            label: l10n.retryAction,
+            textColor: Colors.white,
+            onPressed: () => _handlePayment(context, l10n),
+          ),
         ),
       );
     } finally {
@@ -958,7 +968,9 @@ class _SecurePaymentScreenState extends ConsumerState<SecurePaymentScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 2,
           ),
-          onPressed: _termsAccepted ? () => _handlePayment(context, l10n) : null,
+          onPressed: (_termsAccepted && !_isSubmitting)
+              ? () => _handlePayment(context, l10n)
+              : null,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(

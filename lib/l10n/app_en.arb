@@ -656,5 +656,6 @@
   "simulateFailureLabel": "Simulate Failure",
   "releasePayoutButton": "Release Payout (Sandbox)",
   "paymentStatusLabel": "Payment Status: {status}",
-  "payoutStatusLabel": "Payout Status: {status}"
+  "payoutStatusLabel": "Payout Status: {status}",
+  "retryAction": "Retry"
 }

@@ -656,5 +656,6 @@
   "simulateFailureLabel": "ব্যর্থ পেমেন্ট সিমুলেট",
   "releasePayoutButton": "পে-আউট রিলিজ করুন (স্যান্ডবক্স)",
   "paymentStatusLabel": "পেমেন্ট অবস্থা: {status}",
-  "payoutStatusLabel": "পে-আউট অবস্থা: {status}"
+  "payoutStatusLabel": "পে-আউট অবস্থা: {status}",
+  "retryAction": "পুনরায় চেষ্টা করুন"
 }

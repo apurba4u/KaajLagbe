@@ -23,6 +23,7 @@ class CustomerBookingsScreen extends ConsumerStatefulWidget {
 
 class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen> {
   int _selectedTabIndex = 1; // Default to 'In Progress'
+  bool _isVoting = false;
 
   void _showPreviewOnlySnackBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -85,6 +86,8 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
     required Booking booking,
     required String vote,
   }) async {
+    if (_isVoting) return;
+    _isVoting = true;
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(bookingRepositoryProvider).castSkillVote(
@@ -109,9 +112,21 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
           SnackBar(
             content: Text(e.toString().replaceFirst('Exception: ', '')),
             backgroundColor: AppColors.error,
+            action: SnackBarAction(
+              label: l10n.retryAction,
+              textColor: Colors.white,
+              onPressed: () => _submitVote(
+                context,
+                l10n: l10n,
+                booking: booking,
+                vote: vote,
+              ),
+            ),
           ),
         );
       }
+    } finally {
+      _isVoting = false;
     }
   }
 

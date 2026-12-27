@@ -1767,4 +1767,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String payoutStatusLabel(Object status) {
     return 'পে-আউট অবস্থা: $status';
   }
+
+  @override
+  String get retryAction => 'পুনরায় চেষ্টা করুন';
 }

@@ -42,6 +42,7 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   String _formatHour(int hour) => '${hour.toString().padLeft(2, '0')}:00';
 
   Future<void> _submitBooking(BuildContext context, int grandTotal) async {
+    if (_isSubmitting) return;
     if (widget.labourId == null) {
       _showPreviewOnlySnackBar(context);
       return;
@@ -50,6 +51,7 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     setState(() => _isSubmitting = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final retryLabel = AppLocalizations.of(context)!.retryAction;
 
     try {
       final workDate = DateTime.now().add(Duration(days: _selectedDateIndex));
@@ -96,6 +98,13 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
           SnackBar(
             content: Text(e.toString().replaceFirst('Exception: ', '')),
             backgroundColor: AppColors.error,
+            action: SnackBarAction(
+              label: retryLabel,
+              textColor: Colors.white,
+              onPressed: () {
+                if (mounted) _submitBooking(this.context, grandTotal);
+              },
+            ),
           ),
         );
       }

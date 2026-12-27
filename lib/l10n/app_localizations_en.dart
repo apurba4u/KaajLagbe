@@ -1762,4 +1762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String payoutStatusLabel(Object status) {
     return 'Payout Status: $status';
   }
+
+  @override
+  String get retryAction => 'Retry';
 }
