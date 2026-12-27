@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/screens/profile_settings_screen.dart';
 import '../../../customer/presentation/screens/worker_search_screen.dart';
+import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../preview/domain/preview_data.dart';
 
 /// Labour Home Dashboard screen faithfully following Stitch design `91283845cfe5472fb7e476191ce91387`.
@@ -114,6 +115,7 @@ class _LabourHomeScreenState extends ConsumerState<LabourHomeScreen> {
           ],
         ),
         actions: [
+          NotificationBellButton(userId: activeUser.id),
           const Center(child: LanguageTogglePill()),
           const SizedBox(width: 4),
           IconButton(

@@ -27,6 +27,7 @@ import '../../../labour/presentation/labour_providers.dart';
 import '../../../labour/presentation/screens/labour_home_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_setup_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_view_screen.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../verification/presentation/screens/identity_verification_screen.dart';
 import '../../../verification/presentation/verification_providers.dart';
 import '../../domain/preview_data.dart';
@@ -540,12 +541,15 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   ),
                 ),
                 _PreviewCardItem(
-                  title: isBangla ? 'রিয়েলটাইম নোটিফিকেশন' : 'Push Notifications',
-                  subtitle: isBangla ? 'ফেজ ৬-এ আসছে' : 'Coming in Phase 6',
+                  title: isBangla ? 'নোটিফিকেশন তালিকা' : 'In-App Notifications',
+                  subtitle: isBangla ? 'লাইভ টেবিল থেকে পঠিত/অপঠিত' : 'Unread badge & mark as read',
                   icon: Icons.notifications_active_rounded,
-                  iconColor: AppColors.textMuted,
-                  isComingSoon: true,
-                  onTap: () => _showComingSoonSnackBar(context, 'Push Notifications (Phase 6)'),
+                  iconColor: AppColors.primary,
+                  onTap: () => _openScreen(
+                    context,
+                    NotificationsScreen(userId: activePersona.id),
+                    overrides: commonOverrides,
+                  ),
                 ),
               ]),
 
@@ -553,16 +557,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  void _showComingSoonSnackBar(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature will be implemented in subsequent phases.'),
-        duration: const Duration(seconds: 2),
-        backgroundColor: AppColors.textMuted,
       ),
     );
   }

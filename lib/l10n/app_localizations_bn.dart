@@ -1541,4 +1541,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminCancel => 'বাতিল';
+
+  @override
+  String get notificationsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get notificationsEmpty => 'এখনো কোনো নোটিফিকেশন নেই।';
+
+  @override
+  String get notificationsMarkAllRead => 'সব পড়া হয়েছে';
 }

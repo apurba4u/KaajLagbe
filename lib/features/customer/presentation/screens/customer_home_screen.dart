@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../auth/presentation/screens/profile_settings_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_view_screen.dart';
+import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../preview/domain/preview_data.dart';
 import 'worker_search_screen.dart';
 
@@ -68,6 +69,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           ),
         ),
         actions: [
+          NotificationBellButton(userId: activeUser.id),
           const Center(child: LanguageTogglePill()),
           const SizedBox(width: 4),
           IconButton(

@@ -582,5 +582,9 @@
   "adminRefresh": "Refresh",
   "adminApprovedSuccess": "Verification approved and user notified.",
   "adminRejectedSuccess": "Verification rejected and user notified.",
-  "adminCancel": "Cancel"
+  "adminCancel": "Cancel",
+
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No notifications yet.",
+  "notificationsMarkAllRead": "Mark all read"
 }

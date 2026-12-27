@@ -2965,6 +2965,24 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'বাতিল'**
   String get adminCancel;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিফিকেশন'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো নোটিফিকেশন নেই।'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব পড়া হয়েছে'**
+  String get notificationsMarkAllRead;
 }
 
 class _AppLocalizationsDelegate

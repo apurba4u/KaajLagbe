@@ -582,5 +582,9 @@
   "adminRefresh": "রিফ্রেশ",
   "adminApprovedSuccess": "পরিচয়পত্র অনুমোদিত হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।",
   "adminRejectedSuccess": "পরিচয়পত্র বাতিল হয়েছে এবং ব্যবহারকারীকে জানানো হয়েছে।",
-  "adminCancel": "বাতিল"
+  "adminCancel": "বাতিল",
+
+  "notificationsTitle": "নোটিফিকেশন",
+  "notificationsEmpty": "এখনো কোনো নোটিফিকেশন নেই।",
+  "notificationsMarkAllRead": "সব পড়া হয়েছে"
 }
