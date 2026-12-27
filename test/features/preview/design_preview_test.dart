@@ -7,6 +7,7 @@ import 'package:kaajlagbe/features/auth/domain/auth_repository.dart';
 import 'package:kaajlagbe/features/auth/presentation/auth_providers.dart';
 import 'package:kaajlagbe/features/auth/presentation/screens/auth_gate.dart';
 import 'package:kaajlagbe/features/auth/presentation/screens/phone_login_screen.dart';
+import 'package:kaajlagbe/features/auth/presentation/screens/profile_settings_screen.dart';
 import 'package:kaajlagbe/features/preview/domain/preview_data.dart';
 import 'package:kaajlagbe/features/preview/presentation/preview_providers.dart';
 import 'package:kaajlagbe/features/preview/presentation/screens/design_preview_hub_screen.dart';
@@ -186,5 +187,91 @@ void main() {
       expect(submission.status, 'pending');
       expect(submission.documentNumber, 'NID-999999');
     });
+
+    testWidgets(
+      'Single root ProviderScope: tapping every Hub tile opens without Riverpod/build exceptions and pops back cleanly',
+      (tester) async {
+        EnvConfig.testDesignPreviewOverride = true;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildDesignPreviewOverrides(),
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: DesignPreviewHubScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final tileFinder = find.descendant(
+          of: find.byType(GridView),
+          matching: find.byType(InkWell),
+        );
+        final tileCount = tileFinder.evaluate().length;
+        expect(tileCount, greaterThan(15));
+
+        for (var i = 0; i < tileCount; i++) {
+          final tile = tileFinder.at(i);
+          await tester.ensureVisible(tile);
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.tap(tile);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Hub tile index $i threw an exception',
+          );
+
+          final hubBtn = find.byKey(const Key('floating_preview_hub_button'));
+          expect(hubBtn, findsOneWidget);
+          await tester.tap(hubBtn);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          await tester.pump();
+          expect(find.byType(DesignPreviewHubScreen), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
+      'ProfileSettingsScreen logout in preview mode works with no Supabase call and returns to Hub',
+      (tester) async {
+        EnvConfig.testDesignPreviewOverride = true;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildDesignPreviewOverrides(),
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: DesignPreviewHubScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final settingsTile = find.text('Profile & Settings');
+        await tester.ensureVisible(settingsTile);
+        await tester.tap(settingsTile);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ProfileSettingsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        final signOutBtn = find.text('Sign Out');
+        await tester.ensureVisible(signOutBtn);
+        await tester.tap(signOutBtn);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(DesignPreviewHubScreen), findsOneWidget);
+      },
+    );
   });
 }

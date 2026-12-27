@@ -7,7 +7,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../admin/presentation/screens/admin_overview_screen.dart';
 import '../../../admin/presentation/screens/admin_verification_desk_screen.dart';
 import '../../../auth/domain/user_profile.dart';
-import '../../../auth/presentation/auth_providers.dart';
 import '../../../auth/presentation/screens/account_status_screen.dart';
 import '../../../auth/presentation/screens/otp_verification_screen.dart';
 import '../../../auth/presentation/screens/phone_login_screen.dart';
@@ -23,13 +22,12 @@ import '../../../customer/presentation/screens/worker_search_screen.dart';
 import '../../../dispute/presentation/screens/dispute_submission_screen.dart';
 import '../../../job/presentation/screens/on_site_checkin_timer_screen.dart';
 import '../../../payment/presentation/screens/secure_payment_screen.dart';
-import '../../../labour/presentation/labour_providers.dart';
 import '../../../labour/presentation/screens/labour_home_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_setup_screen.dart';
 import '../../../labour/presentation/screens/labour_profile_view_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../verification/domain/identity_verification.dart';
 import '../../../verification/presentation/screens/identity_verification_screen.dart';
-import '../../../verification/presentation/verification_providers.dart';
 import '../../domain/preview_data.dart';
 import '../preview_providers.dart';
 import '../widgets/design_preview_banner.dart';
@@ -39,7 +37,7 @@ import '../widgets/design_preview_floating_hub_button.dart';
 class DesignPreviewHubScreen extends ConsumerWidget {
   const DesignPreviewHubScreen({super.key});
 
-  void _openScreen(BuildContext context, Widget screen, {List<dynamic>? overrides}) {
+  void _openScreen(BuildContext context, Widget screen) {
     final previewScreen = Stack(
       children: [
         screen,
@@ -53,17 +51,19 @@ class DesignPreviewHubScreen extends ConsumerWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) {
-          if (overrides != null && overrides.isNotEmpty) {
-            return ProviderScope(
-              overrides: overrides.cast(),
-              child: previewScreen,
-            );
-          }
-          return previewScreen;
-        },
+        builder: (context) => previewScreen,
       ),
     );
+  }
+
+  void _openVerificationScreen(
+    BuildContext context,
+    WidgetRef ref,
+    IdentityVerification? overrideRecord,
+  ) {
+    ref.read(previewVerificationOverrideActiveProvider.notifier).state = true;
+    ref.read(previewVerificationOverrideProvider.notifier).state = overrideRecord;
+    _openScreen(context, const IdentityVerificationScreen());
   }
 
   @override
@@ -72,21 +72,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
 
     final activePersona = ref.watch(previewPersonaProvider);
     final activeRole = ref.watch(previewRoleFilterProvider);
-
-    final fakeAuthRepo = ref.watch(fakeAuthRepositoryProvider);
-    final fakeLabourRepo = ref.watch(fakeLabourRepositoryProvider);
-    final fakeVerificationRepo = ref.watch(fakeVerificationRepositoryProvider);
-
-    // Common in-memory overrides for preview navigation
-    final commonOverrides = [
-      currentAuthUserProvider.overrideWithValue(fakeAuthRepo.currentUser),
-      currentUserProfileProvider.overrideWith((_) => Stream.value(activePersona)),
-      userProfileProvider(activePersona.id).overrideWith((_) => Stream.value(activePersona)),
-      userProfileProvider(PreviewData.labour1Id).overrideWith((_) => Stream.value(PreviewData.karimLabour)),
-      authRepositoryProvider.overrideWithValue(fakeAuthRepo),
-      labourRepositoryProvider.overrideWithValue(fakeLabourRepo),
-      verificationRepositoryProvider.overrideWithValue(fakeVerificationRepo),
-    ];
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -171,7 +156,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const PhoneLoginScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -184,7 +168,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                     OtpVerificationScreen(
                       phone: activePersona.phone ?? '+8801800000001',
                     ),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -195,7 +178,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const RoleSelectionScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -206,7 +188,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     ProfileSetupScreen(selectedRole: activePersona.role),
-                    overrides: commonOverrides,
                   ),
                 ),
               ]),
@@ -228,7 +209,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     CustomerHomeScreen(profile: activePersona),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -239,7 +219,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const WorkerSearchScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -250,7 +229,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const CustomerBookingsScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -261,7 +239,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     ProfileSettingsScreen(profile: activePersona),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -272,7 +249,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const LabourProfileViewScreen(workerId: PreviewData.labour1Id),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -280,29 +256,17 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   subtitle: isBangla ? 'নতুন নথি আপলোড ফর্ম' : 'Fresh document upload form',
                   icon: Icons.file_upload_outlined,
                   iconColor: AppColors.textMuted,
-                  onTap: () => _openScreen(
-                    context,
-                    const IdentityVerificationScreen(),
-                    overrides: [
-                      ...commonOverrides,
-                      currentVerificationStreamProvider.overrideWith((_) => Stream.value(null)),
-                    ],
-                  ),
+                  onTap: () => _openVerificationScreen(context, ref, null),
                 ),
                 _PreviewCardItem(
                   title: isBangla ? 'এনআইডি: অপেক্ষমাণ' : 'NID: Pending Review',
                   subtitle: isBangla ? 'পর্যালোচনাধীন ব্যানার' : 'Under admin review banner',
                   icon: Icons.hourglass_top_rounded,
                   iconColor: AppColors.tertiary,
-                  onTap: () => _openScreen(
+                  onTap: () => _openVerificationScreen(
                     context,
-                    const IdentityVerificationScreen(),
-                    overrides: [
-                      ...commonOverrides,
-                      currentVerificationStreamProvider.overrideWith(
-                        (_) => Stream.value(PreviewData.pendingVerification),
-                      ),
-                    ],
+                    ref,
+                    PreviewData.pendingVerification,
                   ),
                 ),
                 _PreviewCardItem(
@@ -310,15 +274,10 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   subtitle: isBangla ? 'সবুজ ভেরিফায়েড ব্যাজ' : 'Green verified badge active',
                   icon: Icons.verified_rounded,
                   iconColor: AppColors.secondary,
-                  onTap: () => _openScreen(
+                  onTap: () => _openVerificationScreen(
                     context,
-                    const IdentityVerificationScreen(),
-                    overrides: [
-                      ...commonOverrides,
-                      currentVerificationStreamProvider.overrideWith(
-                        (_) => Stream.value(PreviewData.approvedVerification),
-                      ),
-                    ],
+                    ref,
+                    PreviewData.approvedVerification,
                   ),
                 ),
                 _PreviewCardItem(
@@ -326,15 +285,10 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   subtitle: isBangla ? 'কারণ ও পুনরায় জমা বোতাম' : 'Reason & Resubmit CTA',
                   icon: Icons.cancel_outlined,
                   iconColor: AppColors.error,
-                  onTap: () => _openScreen(
+                  onTap: () => _openVerificationScreen(
                     context,
-                    const IdentityVerificationScreen(),
-                    overrides: [
-                      ...commonOverrides,
-                      currentVerificationStreamProvider.overrideWith(
-                        (_) => Stream.value(PreviewData.rejectedVerification),
-                      ),
-                    ],
+                    ref,
+                    PreviewData.rejectedVerification,
                   ),
                 ),
               ]),
@@ -360,7 +314,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                           ? activePersona
                           : PreviewData.karimLabour,
                     ),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -371,7 +324,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const LabourProfileSetupScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -386,7 +338,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                           ? activePersona.id
                           : PreviewData.karimLabour.id,
                     ),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -480,7 +431,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const WorkerSearchScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -492,7 +442,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const BookingRequestScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -504,7 +453,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const ChatAgreementScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -515,7 +463,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const OnSiteCheckinTimerScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -526,7 +473,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const SecurePaymentScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -537,7 +483,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     const DisputeSubmissionScreen(),
-                    overrides: commonOverrides,
                   ),
                 ),
                 _PreviewCardItem(
@@ -548,7 +493,6 @@ class DesignPreviewHubScreen extends ConsumerWidget {
                   onTap: () => _openScreen(
                     context,
                     NotificationsScreen(userId: activePersona.id),
-                    overrides: commonOverrides,
                   ),
                 ),
               ]),

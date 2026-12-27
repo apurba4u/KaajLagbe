@@ -2,16 +2,35 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../admin/data/preview_admin_repository.dart';
+import '../../admin/presentation/admin_providers.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/domain/user_profile.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../booking/data/preview_booking_repository.dart';
+import '../../booking/presentation/booking_providers.dart';
+import '../../chat/data/preview_chat_repository.dart';
+import '../../chat/presentation/chat_providers.dart';
+import '../../dispute/data/preview_dispute_repository.dart';
+import '../../dispute/data/preview_penalty_repository.dart';
+import '../../dispute/presentation/dispute_providers.dart';
+import '../../dispute/presentation/penalty_providers.dart';
+import '../../job/data/preview_job_repository.dart';
+import '../../job/presentation/job_providers.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../labour/domain/labour_profile.dart';
 import '../../labour/domain/labour_repository.dart';
 import '../../labour/domain/labour_search_result.dart';
 import '../../labour/domain/labour_skill.dart';
 import '../../labour/domain/skill.dart';
+import '../../labour/presentation/labour_providers.dart';
+import '../../notifications/data/preview_notification_repository.dart';
+import '../../notifications/presentation/notification_providers.dart';
+import '../../payment/data/preview_payment_repository.dart';
+import '../../payment/presentation/payment_providers.dart';
 import '../../verification/domain/identity_verification.dart';
 import '../../verification/domain/verification_repository.dart';
+import '../../verification/presentation/verification_providers.dart';
 import '../domain/preview_data.dart';
 
 /// Currently selected demo persona in Design Preview Mode
@@ -24,6 +43,11 @@ final previewRoleFilterProvider = StateProvider<UserRole>((ref) {
   final current = ref.watch(previewPersonaProvider);
   return current.role;
 });
+
+/// Optional state-based verification override for Design Preview Hub NID tiles
+final previewVerificationOverrideActiveProvider = StateProvider<bool>((ref) => false);
+final previewVerificationOverrideProvider =
+    StateProvider<IdentityVerification?>((ref) => null);
 
 /// Fake Auth Repository for in-memory operations (no network)
 class FakeAuthRepository implements AuthRepository {
@@ -148,6 +172,12 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  void dispose() {
+    if (!_authStateController.isClosed) {
+      _authStateController.close();
+    }
+  }
 }
 
 /// Fake Labour Repository for in-memory operations (no network)
@@ -402,7 +432,9 @@ class FakeVerificationRepository implements VerificationRepository {
 
 /// Singleton fake repositories for the preview session
 final fakeAuthRepositoryProvider = Provider<FakeAuthRepository>((ref) {
-  return FakeAuthRepository(ref);
+  final repo = FakeAuthRepository(ref);
+  ref.onDispose(repo.dispose);
+  return repo;
 });
 
 final fakeLabourRepositoryProvider = Provider<FakeLabourRepository>((ref) {
@@ -413,4 +445,59 @@ final fakeVerificationRepositoryProvider =
     Provider<FakeVerificationRepository>((ref) {
   return FakeVerificationRepository();
 });
+
+/// Single root-level Riverpod overrides for Design Preview Mode (`DESIGN_PREVIEW=true`).
+/// Applied ONLY in [ProviderScope] at the app root in `main.dart` (never nested).
+List<Override> buildDesignPreviewOverrides() {
+  return [
+    authRepositoryProvider.overrideWith(
+      (ref) => ref.watch(fakeAuthRepositoryProvider),
+    ),
+    currentAuthUserProvider.overrideWith((ref) {
+      ref.watch(previewPersonaProvider);
+      return ref.watch(fakeAuthRepositoryProvider).currentUser;
+    }),
+    currentSessionProvider.overrideWith((ref) {
+      ref.watch(previewPersonaProvider);
+      return ref.watch(fakeAuthRepositoryProvider).currentSession;
+    }),
+    currentUserProfileProvider.overrideWith((ref) {
+      final persona = ref.watch(previewPersonaProvider);
+      return Stream.value(persona);
+    }),
+    userProfileProvider.overrideWith((ref, userId) {
+      final persona = ref.watch(previewPersonaProvider);
+      if (userId == persona.id) {
+        return Stream.value(persona);
+      }
+      return ref.watch(fakeAuthRepositoryProvider).watchUserProfile(userId);
+    }),
+    labourRepositoryProvider.overrideWith(
+      (ref) => ref.watch(fakeLabourRepositoryProvider),
+    ),
+    verificationRepositoryProvider.overrideWith(
+      (ref) => ref.watch(fakeVerificationRepositoryProvider),
+    ),
+    currentVerificationStreamProvider.overrideWith((ref) {
+      final isOverridden = ref.watch(previewVerificationOverrideActiveProvider);
+      if (isOverridden) {
+        return Stream.value(ref.watch(previewVerificationOverrideProvider));
+      }
+      final user = ref.watch(currentAuthUserProvider);
+      if (user == null) return Stream.value(null);
+      return ref
+          .watch(verificationRepositoryProvider)
+          .watchLatestVerification(user.id);
+    }),
+    bookingRepositoryProvider.overrideWith((_) => PreviewBookingRepository()),
+    paymentRepositoryProvider.overrideWith((_) => PreviewPaymentRepository()),
+    disputeRepositoryProvider.overrideWith((_) => PreviewDisputeRepository()),
+    penaltyRepositoryProvider.overrideWith((_) => PreviewPenaltyRepository()),
+    notificationRepositoryProvider
+        .overrideWith((_) => PreviewNotificationRepository()),
+    adminRepositoryProvider.overrideWith((_) => PreviewAdminRepository()),
+    jobRepositoryProvider.overrideWith((_) => PreviewJobRepository()),
+    chatRepositoryProvider.overrideWith((_) => PreviewChatRepository()),
+  ];
+}
 
